@@ -1,0 +1,161 @@
+@import 'tailwindcss';
+
+/* الخطوط: مُضمَّنة مع التطبيق (عربي + لاتيني) */
+@import '@fontsource/reem-kufi/arabic-500.css';
+@import '@fontsource/reem-kufi/arabic-700.css';
+@import '@fontsource/reem-kufi/latin-500.css';
+@import '@fontsource/reem-kufi/latin-700.css';
+@import '@fontsource/amiri/arabic-400.css';
+@import '@fontsource/amiri/arabic-700.css';
+@import '@fontsource/amiri/latin-400.css';
+@import '@fontsource/amiri/latin-700.css';
+@import '@fontsource/cairo/arabic-400.css';
+@import '@fontsource/cairo/arabic-600.css';
+@import '@fontsource/cairo/latin-400.css';
+@import '@fontsource/cairo/latin-600.css';
+
+/* نظام التصميم: نفس ألوان وخطوط النموذج الأولي */
+@theme {
+  --color-navy: #13284f;
+  --color-surface: #1b3463;
+  --color-ink: #f5f7fb;
+  --color-muted: #b6c1d8;
+  --color-line: #34497a;
+  --color-gold: #cdae6c;
+  --color-gold-ink: #0b1730;
+  --color-tq: #46c9bf;
+  --color-warn: #ff9a85;
+  --color-soon: #e8c36e;
+
+  --font-sans: 'Cairo', system-ui, sans-serif;
+  --font-display: 'Amiri', serif;
+  --font-kufi: 'Reem Kufi', 'Amiri', serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  html {
+    scroll-padding-top: env(safe-area-inset-top, 0px);
+  }
+  body {
+    margin: 0;
+    background: var(--color-navy);
+    color: var(--color-ink);
+    font: 400 16px/1.6 var(--font-sans);
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+  }
+  button,
+  input,
+  select {
+    font: inherit;
+  }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
+  input:not([type='checkbox']),
+  select {
+    width: 100%;
+    margin-top: 4px;
+    padding: 9px 10px;
+    border: 1px solid var(--color-line);
+    border-radius: 4px;
+    background: var(--color-navy);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+}
+
+@layer components {
+  .btn {
+    background: var(--color-gold);
+    color: var(--color-gold-ink);
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 9px 18px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .btn-ghost {
+    background: none;
+    color: var(--color-ink);
+    border-color: var(--color-line);
+  }
+  .btn-danger {
+    background: none;
+    color: var(--color-warn);
+    border-color: var(--color-warn);
+  }
+  .btn-on {
+    background: none;
+    color: var(--color-tq);
+    border-color: var(--color-tq);
+  }
+  .panel {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-top-color: var(--color-gold);
+    border-radius: 6px;
+    padding: 22px;
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin: 18px 0;
+  }
+  .ltr {
+    direction: ltr;
+    unicode-bidi: plaintext;
+    text-align: start;
+  }
+  /* خلفية الصورة عند غياب الصورة: توهج خفيف */
+  .hero-bg {
+    background: radial-gradient(ellipse at 50% 42%, #2c4d8c 0, var(--color-surface) 58%, var(--color-navy) 100%);
+  }
+  /* زخرفة هندسية خفيفة للحالة الفارغة */
+  .empty-bg {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23cdae6c' stroke-width='1' opacity='.12'%3E%3Crect x='12' y='12' width='32' height='32'/%3E%3Crect x='12' y='12' width='32' height='32' transform='rotate(45 28 28)'/%3E%3Ccircle cx='28' cy='28' r='3'/%3E%3Cpath d='M0 28h12M44 28h12M28 0v12M28 44v12'/%3E%3C/g%3E%3C/svg%3E")
+      center / 80px;
+    border-radius: 8px;
+  }
+  /* خط ذهبي متدرج تحت الملخص */
+  .gold-rule {
+    position: relative;
+  }
+  .gold-rule::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 1px;
+    background: linear-gradient(to left, transparent, var(--color-gold), transparent);
+  }
+  .gold-rule::before {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    width: 9px;
+    height: 9px;
+    background: var(--color-navy);
+    border: 1px solid var(--color-gold);
+    transform: translateX(-50%) rotate(45deg);
+  }
+}
