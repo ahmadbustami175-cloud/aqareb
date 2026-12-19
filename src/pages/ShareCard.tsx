@@ -41,8 +41,22 @@ export function ShareCard() {
     setMsg('المشاركة المباشرة مو متاحة هون. اضغط "حفظ الصورة" أو اضغط مطولاً على الصورة.')
   }
 
-  const save = () => {
+  const save = async () => {
     if (!card) return
+    // داخل صفحة المعاينة على claude.ai التحميل المباشر ممنوع، فنستعمل ميزة "downloads" الخاصة بالمنصة
+    try {
+      const downloads = await window.claude?.use?.('downloads')
+      if (downloads) {
+        await downloads.save({ filename: 'aqareb.png', data: card.blob })
+        setMsg('تم حفظ الصورة.')
+        return
+      }
+    } catch (e) {
+      const code = (e as { code?: string } | null)?.code
+      if (code === 'declined') return setMsg('تم إلغاء الحفظ.')
+      return setMsg('تعذّر حفظ الصورة هون. اضغط مطولاً على الصورة لحفظها.')
+    }
+    // خارج المنصة (متصفح عادي): تحميل عادي
     try {
       const a = document.createElement('a')
       a.href = URL.createObjectURL(card.blob)
