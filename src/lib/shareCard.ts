@@ -26,7 +26,7 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
 }
 
 /** نرسم البطاقة على canvas بحجم 1080×1350 (مناسب لإنستغرام وواتساب) */
-export async function makeShareCard(watches: Watch[], showValue: boolean): Promise<{ url: string; blob: Blob }> {
+export async function makeShareCard(watches: Watch[], showValue: boolean, ownerName = ''): Promise<{ url: string; blob: Blob }> {
   const cv = document.createElement('canvas')
   cv.width = 1080
   cv.height = 1350
@@ -80,7 +80,7 @@ export async function makeShareCard(watches: Watch[], showValue: boolean): Promi
   c.fillText('عقارب', 540, 190)
   c.fillStyle = MUTED
   c.font = '34px Cairo, sans-serif'
-  c.fillText('خزانة الساعات الفاخرة', 540, 250)
+  c.fillText(ownerName ? `مجموعة ${ownerName}` : 'خزانة الساعات الفاخرة', 540, 250, 900)
 
   // شبكة الساعات: حتى 6 ساعات، 3 بكل صف
   const list = watches.slice(0, 6)

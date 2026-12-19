@@ -1,4 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import { useAuth } from '../authContext'
+import { useStore } from '../storeContext'
+import { ImportPrompt } from './ImportPrompt'
 
 const tabs = [
   {
@@ -16,11 +19,31 @@ const tabs = [
 ]
 
 export function Layout() {
+  const { user, signOut } = useAuth()
+  const { syncError, clearSyncError } = useStore()
+  const name = user?.displayName || user?.email || ''
+
   return (
     <>
-      <main className="mx-auto max-w-[980px] px-[18px] pb-[130px] pt-7">
+      <main className="mx-auto max-w-[980px] px-[18px] pb-[130px] pt-4">
+        <div className="mb-3 flex items-center justify-between gap-3 text-[0.85rem] text-muted">
+          <span className="flex min-w-0 items-center gap-2">
+            {user?.photoURL && <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="size-7 shrink-0 rounded-full border border-line" />}
+            <span className="truncate">{name}</span>
+          </span>
+          <button className="btn btn-ghost shrink-0 px-3 py-1 text-[0.85rem]" onClick={() => void signOut()}>
+            تسجيل الخروج
+          </button>
+        </div>
+        {syncError && (
+          <div role="alert" className="mb-4 flex items-start justify-between gap-3 rounded border border-warn px-3.5 py-2.5 text-[0.9rem] text-warn">
+            <span>{syncError}</span>
+            <button className="shrink-0 underline" onClick={clearSyncError}>إخفاء</button>
+          </div>
+        )}
         <Outlet />
       </main>
+      <ImportPrompt />
       <nav
         aria-label="التنقل"
         className="fixed inset-x-0 bottom-0 z-[5] flex border-t border-gold bg-surface"

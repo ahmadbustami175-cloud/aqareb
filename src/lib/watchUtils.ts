@@ -31,3 +31,10 @@ export function dueInfo(w: Watch): DueInfo {
 }
 
 export const toneClass = (t: DueInfo['tone']) => (t === 'warn' ? 'text-warn' : t === 'soon' ? 'text-soon' : '')
+
+/** عدد مع المعدود بصيغة عربية صحيحة: [مفرد, مثنى, جمع (3-10), بعد العشرة] */
+export function countWord(n: number, forms: [string, string, string, string]): string {
+  if (n === 1) return forms[0]
+  if (n === 2) return forms[1]
+  return `${n} ${n >= 3 && n <= 10 ? forms[2] : forms[3]}`
+}

@@ -1,20 +1,24 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../authContext'
 import { makeShareCard } from '../lib/shareCard'
 import { useStore } from '../storeContext'
 
 type Card = { url: string; blob: Blob }
 
 export function ShareCard() {
-  const { watches } = useStore()
+  const { watches, profile } = useStore()
+  const { user } = useAuth()
+  const ownerName = (profile.name || user?.displayName || '').trim()
   const [showValue, setShowValue] = useState(false)
+  const [showName, setShowName] = useState(false)
   const [card, setCard] = useState<Card | null>(null)
   const [failed, setFailed] = useState(false)
   const [msg, setMsg] = useState('')
 
   useEffect(() => {
     let alive = true
-    makeShareCard(watches, showValue)
+    makeShareCard(watches, showValue, showName ? ownerName : '')
       .then((r) => {
         if (alive) {
           setCard(r)
@@ -25,7 +29,7 @@ export function ShareCard() {
     return () => {
       alive = false
     }
-  }, [watches, showValue])
+  }, [watches, showValue, showName, ownerName])
 
   const send = async () => {
     if (!card) return
@@ -84,11 +88,17 @@ export function ShareCard() {
             {failed ? 'تعذّر إنشاء البطاقة' : 'عم أجهّز البطاقة...'}
           </div>
         )}
-        <div className="my-3.5 flex justify-center">
+        <div className="my-3.5 flex flex-wrap justify-center gap-x-[18px] gap-y-2">
           <label className="flex items-center gap-1.5 text-base text-ink">
             <input type="checkbox" className="m-0 size-4 accent-gold" checked={showValue} onChange={(e) => setShowValue(e.target.checked)} />
             إظهار قيمة المجموعة
           </label>
+          {ownerName && (
+            <label className="flex items-center gap-1.5 text-base text-ink">
+              <input type="checkbox" className="m-0 size-4 accent-gold" checked={showName} onChange={(e) => setShowName(e.target.checked)} />
+              إظهار اسمي
+            </label>
+          )}
         </div>
         <div className="flex flex-wrap justify-center gap-2.5">
           <button className="btn" onClick={send} disabled={!card}>مشاركة</button>

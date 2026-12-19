@@ -22,6 +22,21 @@ export type Watch = {
   worn: string[]
   box: { box: number; card: number; inv: number }
   services: Service[]
+  /** وقت الإضافة (لترتيب الساعات) */
+  createdAt?: number
 }
 
 export type WishItem = { id: string; name: string; price: number; note: string }
+
+/** ملف المستخدم: users/{uid}/profile/main */
+export type Profile = {
+  name: string
+  handle: string
+  bio: string
+  pub: boolean
+  ar: boolean
+  follow: string[]
+  go: string[]
+}
+
+export const emptyProfile = (name = ''): Profile => ({ name, handle: '', bio: '', pub: false, ar: false, follow: [], go: [] })

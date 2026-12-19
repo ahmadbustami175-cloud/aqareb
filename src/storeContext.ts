@@ -1,14 +1,24 @@
 import { createContext, useContext } from 'react'
-import type { Watch, WishItem } from './types'
+import type { LegacyData } from './lib/localImport'
+import type { Profile, Watch, WishItem } from './types'
 
 export type Store = {
+  uid: string
   watches: Watch[]
   wishlist: WishItem[]
+  profile: Profile
+  /** وصلت البيانات الأولى من Firestore */
+  ready: boolean
+  /** رسالة خطأ إن فشل التحميل أو الحفظ */
+  syncError: string
+  clearSyncError: () => void
   addWatch: (w: Watch) => void
   updateWatch: (id: string, patch: Partial<Watch>) => void
   removeWatch: (id: string) => void
   addWish: (x: WishItem) => void
   removeWish: (id: string) => void
+  updateProfile: (patch: Partial<Profile>) => void
+  importLegacy: (d: LegacyData) => Promise<void>
 }
 
 export const StoreContext = createContext<Store | null>(null)
