@@ -62,7 +62,17 @@ export function WatchDetail() {
           <Hero watch={w} />
           <label className={`btn mt-2 block cursor-pointer text-center text-gold-ink ${w.photo ? 'btn-ghost !text-ink' : ''}`}>
             {w.photo ? 'تغيير الصورة' : 'إضافة صورة'}
-            <input type="file" accept="image/*" hidden onChange={(e) => setPhoto(e.target.files?.[0])} />
+            <input
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={(e) => {
+                const input = e.currentTarget
+                setPhoto(input.files?.[0]).finally(() => {
+                  input.value = '' // نصفّر الاختيار حتى يشتغل رفع نفس الملف مرة ثانية
+                })
+              }}
+            />
           </label>
           {w.photo && (
             <button className="btn btn-danger mt-2 block w-full" onClick={() => updateWatch(w.id, { photo: undefined })}>

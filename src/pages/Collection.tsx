@@ -34,6 +34,12 @@ export function Collection() {
       </button>
       <p className="mb-[22px] text-[0.88rem] text-muted">بياناتك تُحفظ في متصفحك فقط. الساعات الثلاث الأولى أمثلة يمكنك حذفها.</p>
 
+      <div className="mb-3.5 flex justify-center">
+        <button className="btn btn-ghost" onClick={() => nav('/share')} disabled={!watches.length}>
+          شارك مجموعتي
+        </button>
+      </div>
+
       <section className="panel mb-5">
         <h2 className="text-[1.2rem]">ساعة اليوم</h2>
         {todayWatch ? (

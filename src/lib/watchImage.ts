@@ -30,7 +30,9 @@ export function loadBases() {
 const hx = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
 const cl = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 
-function build(bases: { steel: HTMLImageElement; leather: HTMLImageElement }, dk: string, sk: string): string {
+type Bases = { steel: HTMLImageElement; leather: HTMLImageElement }
+
+function buildCanvas(bases: Bases, dk: string, sk: string): HTMLCanvasElement | null {
   const d = DIALS[dk] ?? DIALS.black
   const sp = STRAPS[sk] ?? STRAPS.steel
   const lea = !!sp.c
@@ -39,7 +41,7 @@ function build(bases: { steel: HTMLImageElement; leather: HTMLImageElement }, dk
   cv.width = CW
   cv.height = CH
   const c = cv.getContext('2d', { willReadFrequently: true })
-  if (!c) return ''
+  if (!c) return null
   c.drawImage(lea ? bases.leather : bases.steel, 0, 0, CW, CH)
   const id = c.getImageData(0, 0, CW, CH)
   const p = id.data
@@ -82,7 +84,7 @@ function build(bases: { steel: HTMLImageElement; leather: HTMLImageElement }, dk
     }
   }
   c.putImageData(id, 0, 0)
-  return cv.toDataURL('image/png')
+  return cv
 }
 
 const cache = new Map<string, string>()
@@ -92,9 +94,16 @@ export async function watchImageUrl(dial: string, strap: string): Promise<string
   const key = dial + '|' + strap
   const hit = cache.get(key)
   if (hit) return hit
-  const url = build(await loadBases(), dial, strap)
-  cache.set(key, url)
+  const url = buildCanvas(await loadBases(), dial, strap)?.toDataURL('image/png') ?? ''
+  if (url) cache.set(key, url)
   return url
 }
 
 export const cachedWatchImage = (dial: string, strap: string) => cache.get(dial + '|' + strap)
+
+/** نفس الصورة لكن كـ canvas (تُستعمل لرسم بطاقة المشاركة) */
+export async function watchCanvas(dial: string, strap: string): Promise<HTMLCanvasElement | null> {
+  return buildCanvas(await loadBases(), dial, strap)
+}
+
+export const WATCH_ASPECT = 832 / 1248
