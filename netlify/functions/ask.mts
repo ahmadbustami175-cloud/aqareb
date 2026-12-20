@@ -80,7 +80,7 @@ type Slots = {
   delete(key: string): Promise<void>
 }
 let store: Slots | null = null
-const slots = () => (store ??= getStore('ai-usage') as unknown as Slots)
+const slots = () => (store ??= getStore({ name: 'ai-usage', consistency: 'strong' }) as unknown as Slots)
 /** للاختبار المحلي فقط */
 export const __setStore = (s: Slots) => {
   store = s
@@ -92,16 +92,17 @@ export const __setStore = (s: Slots) => {
  */
 const prefix = (uid: string) => `${encodeURIComponent(uid)}/${today()}/`
 
-async function readRemaining(uid: string): Promise<number> {
+/** atLeast: عدد الأسئلة اللي نعرف إنها انحسبت (القراءة ممكن تتأخر لحظات بعد الكتابة) */
+async function readRemaining(uid: string, atLeast = 0): Promise<number> {
   const { blobs } = await slots().list({ prefix: prefix(uid) })
-  return Math.max(0, DAILY_LIMIT - blobs.length)
+  return Math.max(0, DAILY_LIMIT - Math.max(blobs.length, atLeast))
 }
 
-/** يرجع مفتاح الخانة المحجوزة، أو null إذا خلصت الأسئلة */
-async function reserve(uid: string): Promise<string | null> {
+/** يرجع مفتاح الخانة المحجوزة ورقمها (used = كم سؤال انحسب على الأقل)، أو null إذا خلصت الأسئلة */
+async function reserve(uid: string): Promise<{ key: string; used: number } | null> {
   for (let i = 0; i < DAILY_LIMIT; i++) {
     const key = `${prefix(uid)}${i}`
-    if ((await slots().set(key, '1', { onlyIfNew: true })).modified) return key
+    if ((await slots().set(key, '1', { onlyIfNew: true })).modified) return { key, used: i + 1 }
   }
   return null
 }
@@ -247,13 +248,13 @@ export default async (req: Request): Promise<Response> => {
       answer = null
     }
     if (!answer) {
-      await refund(slot).catch(() => {})
+      await refund(slot.key).catch(() => {})
       return fail(502, 'ai_failed', 'ما قدرت أجاوب هلأ. ما انحسب عليك سؤال، جرّب كمان شوي.', {
         remaining: await readRemaining(uid).catch(() => undefined),
         limit: DAILY_LIMIT,
       })
     }
-    return json(200, { answer, remaining: await readRemaining(uid), limit: DAILY_LIMIT })
+    return json(200, { answer, remaining: await readRemaining(uid, slot.used), limit: DAILY_LIMIT })
   } catch (e) {
     const code = (e instanceof Error ? e.message : 'unknown').toLowerCase().replace(/[^a-z0-9_ ]/g, '').trim().slice(0, 40).replace(/ /g, '_')
     console.error('ask failed', code)
