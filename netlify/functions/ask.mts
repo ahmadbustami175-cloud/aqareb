@@ -28,21 +28,42 @@ class SetupError extends Error {}
 
 // ---------- إعدادات Firebase (حساب الخدمة) ----------
 type Account = { project_id: string; client_email: string; private_key: string }
+
+/** يعيد بناء مفتاح PEM مهما تغيّر شكل الأسطر عند النسخ واللصق (أسطر مدموجة، \\n حرفية، مسافات) */
+function normalizePem(raw: string): string | null {
+  const body = raw
+    .replace(/\\n/g, '')
+    .replace(/-----(BEGIN|END)[A-Z ]*PRIVATE KEY-----/g, '')
+    .replace(/[^A-Za-z0-9+/=]/g, '')
+  if (body.length < 200) return null
+  return `-----BEGIN PRIVATE KEY-----\n${body.match(/.{1,64}/g)?.join('\n')}\n-----END PRIVATE KEY-----\n`
+}
+
+/** يقرأ حساب الخدمة. يقبل JSON سليم أو مشفّر base64 أو JSON "مكسور" قليلاً بسبب النسخ. يرجع رمز الخطأ بدل أسرار. */
+export function parseAccount(raw: string | undefined): Account {
+  if (!raw || !raw.trim()) throw new SetupError('sa_missing')
+  let text = raw.trim().replace(/^[\u201C\u201D"']+(?=\{)|(?<=\})[\u201C\u201D"']+$/g, '')
+  if (!text.startsWith('{')) {
+    const dec = Buffer.from(text, 'base64').toString('utf8').trim()
+    if (dec.startsWith('{')) text = dec
+  }
+  let sa: Record<string, unknown> | null = null
+  try {
+    sa = JSON.parse(text)
+  } catch {
+    const pick = (k: string) => new RegExp(`"${k}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`, 's').exec(text)?.[1]
+    sa = { project_id: pick('project_id'), client_email: pick('client_email'), private_key: pick('private_key') }
+  }
+  const { project_id, client_email, private_key } = sa as Record<string, unknown>
+  if (typeof project_id !== 'string' || typeof client_email !== 'string') throw new SetupError('sa_fields')
+  const pem = typeof private_key === 'string' ? normalizePem(private_key) : null
+  if (!pem) throw new SetupError('sa_key')
+  return { project_id, client_email, private_key: pem }
+}
+
 let account: Account | null = null
 function getAccount(): Account {
-  if (account) return account
-  const raw = process.env.FIREBASE_SERVICE_ACCOUNT
-  if (!raw) throw new SetupError('missing FIREBASE_SERVICE_ACCOUNT')
-  try {
-    let text = raw.trim()
-    if (!text.startsWith('{')) text = Buffer.from(text, 'base64').toString('utf8') // نقبل JSON أو base64
-    const sa = JSON.parse(text)
-    if (!sa.project_id || !sa.client_email || !sa.private_key) throw new Error('fields')
-    account = { project_id: sa.project_id, client_email: sa.client_email, private_key: String(sa.private_key).replace(/\\n/g, '\n') }
-    return account
-  } catch {
-    throw new SetupError('bad FIREBASE_SERVICE_ACCOUNT')
-  }
+  return (account ??= parseAccount(process.env.FIREBASE_SERVICE_ACCOUNT))
 }
 
 const b64u = (v: string | Buffer) => Buffer.from(v).toString('base64url')
@@ -275,9 +296,10 @@ export default async (req: Request): Promise<Response> => {
 
   try {
     getAccount()
-  } catch {
-    console.error('FIREBASE_SERVICE_ACCOUNT missing or invalid')
-    return fail(500, 'server', 'في مشكلة بإعدادات الخدمة. جرّب لاحقاً.')
+  } catch (e) {
+    const code = e instanceof SetupError ? e.message : 'sa_error'
+    console.error('FIREBASE_SERVICE_ACCOUNT problem:', code)
+    return fail(500, 'server', `في مشكلة بإعدادات الخدمة (${code}). جرّب لاحقاً.`)
   }
   let uid: string
   try {
