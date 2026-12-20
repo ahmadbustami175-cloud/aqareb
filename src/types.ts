@@ -28,15 +28,16 @@ export type Watch = {
 
 export type WishItem = { id: string; name: string; price: number; note: string }
 
-/** ملف المستخدم: users/{uid}/profile/main */
+/**
+ * ملف المستخدم الخاص: users/{uid}/profile/main
+ * publicHandle = الاسم المستعار المحجوز لك، وisPublic = هل مجموعتك عامة (الافتراضي: لا).
+ */
 export type Profile = {
   name: string
-  handle: string
   bio: string
-  pub: boolean
   ar: boolean
-  follow: string[]
-  go: string[]
+  publicHandle: string
+  isPublic: boolean
 }
 
-export const emptyProfile = (name = ''): Profile => ({ name, handle: '', bio: '', pub: false, ar: false, follow: [], go: [] })
+export const emptyProfile = (name = ''): Profile => ({ name, bio: '', ar: false, publicHandle: '', isPublic: false })

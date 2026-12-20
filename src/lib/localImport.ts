@@ -6,6 +6,14 @@ export const PROFILE_KEY = 'profile-v1'
 
 export type LegacyData = { watches: Watch[]; wishlist: WishItem[]; profile: Partial<Profile> | null }
 
+// من الملف القديم ناخد الاسم والنبذة فقط. ما بننقل أي إعداد "عام" أو اسم مستعار أو متابعات.
+const safeProfile = (p: Partial<Profile> | null): Partial<Profile> | null => {
+  if (!p) return null
+  const name = typeof p.name === 'string' ? p.name : ''
+  const bio = typeof p.bio === 'string' ? p.bio : ''
+  return name || bio ? { name, bio } : null
+}
+
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 /** يقرأ بيانات الجهاز. لا يرجع شيئاً إذا كانت الأمثلة الافتراضية فقط (ما عدّلها المستخدم) */
@@ -13,11 +21,10 @@ export function readLegacy(): LegacyData {
   const watches = readStored<Watch[]>(WATCHES_KEY, () => [])
   const wishlist = readStored<WishItem[]>(WISHLIST_KEY, () => [])
   const profile = readStored<Partial<Profile> | null>(PROFILE_KEY, () => null)
-  const hasProfile = !!profile && Boolean(profile.name || profile.handle || profile.bio)
   return {
     watches: Array.isArray(watches) && !same(watches, seedWatches()) ? watches : [],
     wishlist: Array.isArray(wishlist) && !same(wishlist, seedWishlist()) ? wishlist : [],
-    profile: hasProfile ? profile : null,
+    profile: safeProfile(profile),
   }
 }
 

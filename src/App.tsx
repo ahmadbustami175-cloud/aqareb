@@ -4,6 +4,9 @@ import { Brand } from './components/Brand'
 import { Layout } from './components/Layout'
 import { firebaseReady } from './lib/firebase'
 import { Collection } from './pages/Collection'
+import { Collector } from './pages/Collector'
+import { Explore } from './pages/Explore'
+import { Profile } from './pages/Profile'
 import { Login } from './pages/Login'
 import { ShareCard } from './pages/ShareCard'
 import { WatchDetail } from './pages/WatchDetail'
@@ -52,6 +55,9 @@ function Routing() {
         <Route path="watch/:id" element={<WatchDetail />} />
         <Route path="share" element={<ShareCard />} />
         <Route path="wishlist" element={<Wishlist />} />
+        <Route path="explore" element={<Explore />} />
+        <Route path="u/:handle" element={<Collector />} />
+        <Route path="profile" element={<Profile />} />
         <Route path="*" element={<Collection />} />
       </Route>
     </Routes>

@@ -1,5 +1,6 @@
 import { collection, deleteDoc, doc, onSnapshot, setDoc, updateDoc, writeBatch, type DocumentData } from 'firebase/firestore'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { followHandle, unfollowHandle } from './lib/community'
 import { db } from './lib/firebase'
 import type { LegacyData } from './lib/localImport'
 import { loadPhotos, savePhotos, type PhotoMap } from './lib/photos'
@@ -35,6 +36,7 @@ export function StoreProvider({ uid, displayName, children }: { uid: string; dis
   const [loaded, setLoaded] = useState({ w: false, l: false, p: false })
   const [photos, setPhotos] = useState<PhotoMap>(() => loadPhotos(uid))
   const [syncError, setSyncError] = useState('')
+  const [following, setFollowing] = useState<string[]>([])
 
   useEffect(() => {
     if (!db) return
@@ -66,10 +68,17 @@ export function StoreProvider({ uid, displayName, children }: { uid: string; dis
       },
       fail,
     )
+    // المتابعات: users/{uid}/following/{handle}
+    const un4 = onSnapshot(
+      collection(db, ...base, 'following'),
+      (snap) => setFollowing(snap.docs.map((x) => x.id)),
+      () => {},
+    )
     return () => {
       un1()
       un2()
       un3()
+      un4()
     }
   }, [uid, displayName])
 
@@ -104,6 +113,10 @@ export function StoreProvider({ uid, displayName, children }: { uid: string; dis
       ready: loaded.w && loaded.l && loaded.p,
       syncError,
       clearSyncError: () => setSyncError(''),
+      notifyError: (msg) => setSyncError(msg),
+      following,
+      follow: (h) => saving(followHandle(uid, h)),
+      unfollow: (h) => saving(unfollowHandle(uid, h)),
       addWatch: (w) => {
         if (w.photo) setPhoto(w.id, w.photo)
         saving(setDoc(d('watches', w.id), { ...toDoc(w), createdAt: w.createdAt ?? Date.now() }))
@@ -141,7 +154,7 @@ export function StoreProvider({ uid, displayName, children }: { uid: string; dis
         }
       },
     }
-  }, [uid, watches, wishlist, profile, loaded, syncError, setPhoto])
+  }, [uid, watches, wishlist, profile, loaded, syncError, following, setPhoto])
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }

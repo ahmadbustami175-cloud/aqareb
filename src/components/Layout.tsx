@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../authContext'
 import { useStore } from '../storeContext'
 import { ImportPrompt } from './ImportPrompt'
+import { PublicSync } from './PublicSync'
 
 const tabs = [
   {
@@ -11,10 +12,22 @@ const tabs = [
     icon: <><circle cx="12" cy="12" r="6.5" /><path d="M12 8.5V12l2.5 1.5M9.5 3h5M9.5 21h5" /></>,
   },
   {
+    to: '/explore',
+    label: 'استكشف',
+    end: false,
+    icon: <><circle cx="12" cy="12" r="8.5" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></>,
+  },
+  {
     to: '/wishlist',
     label: 'الأمنيات',
     end: false,
     icon: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />,
+  },
+  {
+    to: '/profile',
+    label: 'ملفي',
+    end: false,
+    icon: <><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20c0-3.9 3.4-7 7.5-7s7.5 3.1 7.5 7" /></>,
   },
 ]
 
@@ -44,6 +57,7 @@ export function Layout() {
         <Outlet />
       </main>
       <ImportPrompt />
+      <PublicSync />
       <nav
         aria-label="التنقل"
         className="fixed inset-x-0 bottom-0 z-[5] flex border-t border-gold bg-surface"

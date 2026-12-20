@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1) بيانات المستخدم الخاصة (ساعات، أمنيات، ملف، متابعات): لصاحبها فقط
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // 2) ملكية الأسماء المستعارة (خاصة): تربط الاسم بصاحبه بدون كشف الـ uid للناس.
+    //    إنشاء الوثيقة ينجح فقط إذا ما كانت موجودة، وهذا اللي بيضمن إن الاسم فريد.
+    //    ما في update، وصاحبها بس بيقدر يقرأها أو يحذفها.
+    match /handleOwners/{handle} {
+      allow read, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow create: if request.auth != null
+        && handle.matches('^[a-z0-9._]{3,20}$')
+        && handle.matches('.*[a-z0-9].*')
+        && !handle.matches('^__.*__$')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+    }
+
+    // 3) الصفحات العامة: يقرأها أي مستخدم مسجّل، ويكتبها فقط صاحب الاسم المستعار
+    match /publicProfiles/{handle} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+        && getAfter(/databases/$(database)/documents/handleOwners/$(handle)).data.uid == request.auth.uid
+        && validPublic(handle, request.resource.data);
+      allow delete: if request.auth != null
+        && get(/databases/$(database)/documents/handleOwners/$(handle)).data.uid == request.auth.uid;
+    }
+
+    // 4) البلاغات: أي مستخدم مسجّل بيقدر يرسل بلاغ، وما حدا بيقدر يقرأها أو يعدّلها من التطبيق
+    //    (بتراجعها من Firebase Console).
+    match /reports/{reportId} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['handle', 'reporterUid', 'reason', 'note', 'createdAt'])
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.handle is string
+        && request.resource.data.handle.size() >= 3 && request.resource.data.handle.size() <= 20
+        && request.resource.data.reason in ['abusive_content', 'abusive_name', 'impersonation', 'other']
+        && request.resource.data.note is string && request.resource.data.note.size() <= 300
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
+
+    // الحقول المسموحة بالصفحة العامة فقط (بدون إيميل أو uid أو أسعار أو صور)
+    function validPublic(handle, d) {
+      return d.keys().hasOnly(['handle', 'displayName', 'watchCount', 'watches', 'publishedAt', 'updatedAt'])
+        && d.keys().hasAll(['handle', 'displayName', 'watchCount', 'watches', 'publishedAt', 'updatedAt'])
+        && d.handle == handle
+        && d.displayName is string && d.displayName.size() > 0 && d.displayName.size() <= 60
+        && d.watchCount is int && d.watchCount >= 0 && d.watchCount <= 10000
+        && d.watches is list && d.watches.size() <= 200
+        && d.publishedAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+  }
+}

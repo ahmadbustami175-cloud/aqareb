@@ -12,6 +12,11 @@ export type Store = {
   /** رسالة خطأ إن فشل التحميل أو الحفظ */
   syncError: string
   clearSyncError: () => void
+  notifyError: (msg: string) => void
+  /** الأسماء المستعارة اللي أتابعها */
+  following: string[]
+  follow: (handle: string) => void
+  unfollow: (handle: string) => void
   addWatch: (w: Watch) => void
   updateWatch: (id: string, patch: Partial<Watch>) => void
   removeWatch: (id: string) => void
