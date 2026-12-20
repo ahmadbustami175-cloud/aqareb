@@ -12,6 +12,12 @@ const tabs = [
     icon: <><circle cx="12" cy="12" r="6.5" /><path d="M12 8.5V12l2.5 1.5M9.5 3h5M9.5 21h5" /></>,
   },
   {
+    to: '/ai',
+    label: 'شو ألبس؟',
+    end: false,
+    icon: <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM18.5 16l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" />,
+  },
+  {
     to: '/explore',
     label: 'استكشف',
     end: false,
