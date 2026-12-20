@@ -23,3 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 dist-preview
+
+# إعدادات Firebase المحلية (لا تُرفع إلى GitHub)
+.env
+.env.*
+!.env.example

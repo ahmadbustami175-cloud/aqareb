@@ -32,7 +32,13 @@ export function Collection() {
       <button className="btn fixed bottom-[calc(72px+env(safe-area-inset-bottom,0px))] end-[18px] z-[4] px-5 py-3 shadow-[0_4px_14px_#0003]" onClick={() => nav('/add')}>
         + إضافة ساعة
       </button>
-      <p className="mb-[22px] text-[0.88rem] text-muted">بياناتك تُحفظ في متصفحك فقط. الساعات الثلاث الأولى أمثلة يمكنك حذفها.</p>
+      <p className="mb-[22px] text-[0.88rem] text-muted">مجموعتك محفوظة بحسابك وبتوصلها من أي جهاز. صور الساعات بتضل على هالجهاز فقط.</p>
+
+      <div className="mb-3.5 flex justify-center">
+        <button className="btn btn-ghost" onClick={() => nav('/share')} disabled={!watches.length}>
+          شارك مجموعتي
+        </button>
+      </div>
 
       <section className="panel mb-5">
         <h2 className="text-[1.2rem]">ساعة اليوم</h2>

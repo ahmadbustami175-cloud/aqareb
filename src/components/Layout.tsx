@@ -1,4 +1,8 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import { useAuth } from '../authContext'
+import { useStore } from '../storeContext'
+import { ImportPrompt } from './ImportPrompt'
+import { PublicSync } from './PublicSync'
 
 const tabs = [
   {
@@ -8,19 +12,52 @@ const tabs = [
     icon: <><circle cx="12" cy="12" r="6.5" /><path d="M12 8.5V12l2.5 1.5M9.5 3h5M9.5 21h5" /></>,
   },
   {
+    to: '/explore',
+    label: 'استكشف',
+    end: false,
+    icon: <><circle cx="12" cy="12" r="8.5" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></>,
+  },
+  {
     to: '/wishlist',
     label: 'الأمنيات',
     end: false,
     icon: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />,
   },
+  {
+    to: '/profile',
+    label: 'ملفي',
+    end: false,
+    icon: <><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20c0-3.9 3.4-7 7.5-7s7.5 3.1 7.5 7" /></>,
+  },
 ]
 
 export function Layout() {
+  const { user, signOut } = useAuth()
+  const { syncError, clearSyncError } = useStore()
+  const name = user?.displayName || user?.email || ''
+
   return (
     <>
-      <main className="mx-auto max-w-[980px] px-[18px] pb-[130px] pt-7">
+      <main className="mx-auto max-w-[980px] px-[18px] pb-[130px] pt-4">
+        <div className="mb-3 flex items-center justify-between gap-3 text-[0.85rem] text-muted">
+          <span className="flex min-w-0 items-center gap-2">
+            {user?.photoURL && <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="size-7 shrink-0 rounded-full border border-line" />}
+            <span className="truncate">{name}</span>
+          </span>
+          <button className="btn btn-ghost shrink-0 px-3 py-1 text-[0.85rem]" onClick={() => void signOut()}>
+            تسجيل الخروج
+          </button>
+        </div>
+        {syncError && (
+          <div role="alert" className="mb-4 flex items-start justify-between gap-3 rounded border border-warn px-3.5 py-2.5 text-[0.9rem] text-warn">
+            <span>{syncError}</span>
+            <button className="shrink-0 underline" onClick={clearSyncError}>إخفاء</button>
+          </div>
+        )}
         <Outlet />
       </main>
+      <ImportPrompt />
+      <PublicSync />
       <nav
         aria-label="التنقل"
         className="fixed inset-x-0 bottom-0 z-[5] flex border-t border-gold bg-surface"

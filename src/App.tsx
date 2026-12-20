@@ -1,11 +1,51 @@
 import { Route, Routes } from 'react-router-dom'
+import { useAuth } from './authContext'
+import { Brand } from './components/Brand'
 import { Layout } from './components/Layout'
+import { firebaseReady } from './lib/firebase'
 import { Collection } from './pages/Collection'
+import { Collector } from './pages/Collector'
+import { Explore } from './pages/Explore'
+import { Profile } from './pages/Profile'
+import { Login } from './pages/Login'
+import { ShareCard } from './pages/ShareCard'
 import { WatchDetail } from './pages/WatchDetail'
 import { WatchForm } from './pages/WatchForm'
 import { Wishlist } from './pages/Wishlist'
+import { StoreProvider } from './store'
+import { useStore } from './storeContext'
 
-export default function App() {
+function Centered({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-[520px] flex-col justify-center px-[18px] py-10">
+      <Brand />
+      {children}
+    </main>
+  )
+}
+
+function Routing() {
+  const { ready, syncError } = useStore()
+  const { signOut } = useAuth()
+  if (!ready) {
+    return (
+      <Centered>
+        <div className="panel text-center">
+          {syncError ? (
+            <>
+              <p className="text-warn" role="alert">{syncError}</p>
+              <div className="mt-3 flex justify-center gap-2.5">
+                <button className="btn" onClick={() => location.reload()}>تحديث الصفحة</button>
+                <button className="btn btn-ghost" onClick={() => void signOut()}>تسجيل الخروج</button>
+              </div>
+            </>
+          ) : (
+            <p className="text-muted">عم نحمّل مجموعتك...</p>
+          )}
+        </div>
+      </Centered>
+    )
+  }
   return (
     <Routes>
       <Route element={<Layout />}>
@@ -13,9 +53,44 @@ export default function App() {
         <Route path="add" element={<WatchForm />} />
         <Route path="edit/:id" element={<WatchForm />} />
         <Route path="watch/:id" element={<WatchDetail />} />
+        <Route path="share" element={<ShareCard />} />
         <Route path="wishlist" element={<Wishlist />} />
+        <Route path="explore" element={<Explore />} />
+        <Route path="u/:handle" element={<Collector />} />
+        <Route path="profile" element={<Profile />} />
         <Route path="*" element={<Collection />} />
       </Route>
     </Routes>
+  )
+}
+
+/** بوابة الدخول: إعدادات ناقصة ← تحميل ← تسجيل الدخول ← التطبيق */
+export default function App() {
+  const { status, user } = useAuth()
+
+  if (!firebaseReady) {
+    return (
+      <Centered>
+        <div className="panel">
+          <h2 className="text-[1.2rem]">إعدادات Firebase ناقصة</h2>
+          <p className="mt-2 text-muted">
+            انسخ الملف <span className="ltr inline-block">.env.example</span> إلى <span className="ltr inline-block">.env</span> واملأ القيم من إعدادات تطبيق الويب بـ Firebase، وبعدها شغّل التطبيق من جديد.
+          </p>
+        </div>
+      </Centered>
+    )
+  }
+  if (status === 'loading') {
+    return (
+      <Centered>
+        <p className="text-center text-muted">لحظة...</p>
+      </Centered>
+    )
+  }
+  if (!user) return <Login />
+  return (
+    <StoreProvider key={user.uid} uid={user.uid} displayName={user.displayName ?? ''}>
+      <Routing />
+    </StoreProvider>
   )
 }

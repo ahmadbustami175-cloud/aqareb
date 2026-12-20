@@ -22,6 +22,22 @@ export type Watch = {
   worn: string[]
   box: { box: number; card: number; inv: number }
   services: Service[]
+  /** وقت الإضافة (لترتيب الساعات) */
+  createdAt?: number
 }
 
 export type WishItem = { id: string; name: string; price: number; note: string }
+
+/**
+ * ملف المستخدم الخاص: users/{uid}/profile/main
+ * publicHandle = الاسم المستعار المحجوز لك، وisPublic = هل مجموعتك عامة (الافتراضي: لا).
+ */
+export type Profile = {
+  name: string
+  bio: string
+  ar: boolean
+  publicHandle: string
+  isPublic: boolean
+}
+
+export const emptyProfile = (name = ''): Profile => ({ name, bio: '', ar: false, publicHandle: '', isPublic: false })
