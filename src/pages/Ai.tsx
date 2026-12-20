@@ -37,7 +37,11 @@ export function Ai() {
     let alive = true
     getLimits()
       .then((l) => alive && setLeft(l))
-      .catch(() => alive && setLimitsFailed(true))
+      .catch((e) => {
+        if (!alive) return
+        setLimitsFailed(true)
+        setError(e instanceof AiError ? e.message : '')
+      })
     return () => {
       alive = false
     }
