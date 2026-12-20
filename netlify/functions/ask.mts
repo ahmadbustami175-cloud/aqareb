@@ -122,7 +122,10 @@ async function accessToken(): Promise<string> {
     body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${unsigned}.${sig}` }),
     signal: AbortSignal.timeout(5_000),
   })
-  if (!res.ok) throw new SetupError('oauth')
+  if (!res.ok) {
+    const e = ((await res.json().catch(() => ({}))) as { error?: string }).error ?? ''
+    throw new SetupError(`oauth_${res.status}_${e}`) // مثل oauth_400_invalid_grant (بدون أسرار)
+  }
   const j = (await res.json()) as { access_token: string; expires_in: number }
   oauth = { token: j.access_token, until: Date.now() + (j.expires_in - 120) * 1000 }
   return oauth.token
@@ -347,8 +350,9 @@ export default async (req: Request): Promise<Response> => {
     }
     return json(200, { answer, remaining: await readRemaining(uid), limit: DAILY_LIMIT })
   } catch (e) {
-    console.error('ask failed', e instanceof Error ? e.message : '')
-    return fail(500, 'server', 'صار خطأ غير متوقع. جرّب كمان شوي.')
+    const code = (e instanceof Error ? e.message : 'unknown').toLowerCase().replace(/[^a-z0-9_ ]/g, '').trim().slice(0, 40).replace(/ /g, '_')
+    console.error('ask failed', code)
+    return fail(500, 'server', `صار خطأ غير متوقع (${code}). جرّب كمان شوي.`)
   }
 }
 
