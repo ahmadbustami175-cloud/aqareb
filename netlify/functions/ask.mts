@@ -1,9 +1,10 @@
 // دالة Netlify لتبويب «شو ألبس؟»
-// بدون مكتبات خارجية: التحقق من التوكن بالتشفير المدمج بنود، وFirestore عبر REST.
-// المفاتيح (GEMINI_API_KEY و FIREBASE_SERVICE_ACCOUNT) تُقرأ من متغيرات Netlify فقط، ولا تظهر بالمستودع ولا بكود المتصفح.
+// لا تحتاج مفتاح خدمة Firebase: التحقق من التوكن بالتشفير المدمج، وقراءة الساعات بصلاحية المستخدم نفسه (قواعد Firestore الحالية)،
+// والعدّاد بـ Netlify Blobs. مفتاح Gemini (GEMINI_API_KEY) يُقرأ من متغيرات Netlify فقط، ولا يظهر بالمستودع ولا بكود المتصفح.
 //   GET  /api/ask  ← كم سؤال باقي اليوم
 //   POST /api/ask  ← { question, image?: { mime, data(base64) } } ← { answer, remaining, limit }
-import { createPublicKey, createSign, verify } from 'node:crypto'
+import { getStore } from '@netlify/blobs'
+import { createPublicKey, verify } from 'node:crypto'
 
 /** النموذج: سريع، يقبل الصور، وعنده طبقة مجانية (حسب توثيق Gemini API) */
 const MODEL = 'gemini-3.5-flash-lite'
@@ -26,47 +27,12 @@ const fail = (status: number, error: string, message: string, extra: Record<stri
 
 class SetupError extends Error {}
 
-// ---------- إعدادات Firebase (حساب الخدمة) ----------
-type Account = { project_id: string; client_email: string; private_key: string }
-
-/** يعيد بناء مفتاح PEM مهما تغيّر شكل الأسطر عند النسخ واللصق (أسطر مدموجة، \\n حرفية، مسافات) */
-function normalizePem(raw: string): string | null {
-  const body = raw
-    .replace(/\\n/g, '')
-    .replace(/-----(BEGIN|END)[A-Z ]*PRIVATE KEY-----/g, '')
-    .replace(/[^A-Za-z0-9+/=]/g, '')
-  if (body.length < 200) return null
-  return `-----BEGIN PRIVATE KEY-----\n${body.match(/.{1,64}/g)?.join('\n')}\n-----END PRIVATE KEY-----\n`
+/** معرّف مشروع Firebase: يجي من متغيرات الواجهة الموجودة أصلاً بـ Netlify */
+const projectId = () => {
+  const id = process.env.VITE_FIREBASE_PROJECT_ID || process.env.FIREBASE_PROJECT_ID
+  if (!id) throw new SetupError('no_project_id')
+  return id
 }
-
-/** يقرأ حساب الخدمة. يقبل JSON سليم أو مشفّر base64 أو JSON "مكسور" قليلاً بسبب النسخ. يرجع رمز الخطأ بدل أسرار. */
-export function parseAccount(raw: string | undefined): Account {
-  if (!raw || !raw.trim()) throw new SetupError('sa_missing')
-  let text = raw.trim().replace(/^[\u201C\u201D"']+(?=\{)|(?<=\})[\u201C\u201D"']+$/g, '')
-  if (!text.startsWith('{')) {
-    const dec = Buffer.from(text, 'base64').toString('utf8').trim()
-    if (dec.startsWith('{')) text = dec
-  }
-  let sa: Record<string, unknown> | null = null
-  try {
-    sa = JSON.parse(text)
-  } catch {
-    const pick = (k: string) => new RegExp(`"${k}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`, 's').exec(text)?.[1]
-    sa = { project_id: pick('project_id'), client_email: pick('client_email'), private_key: pick('private_key') }
-  }
-  const { project_id, client_email, private_key } = sa as Record<string, unknown>
-  if (typeof project_id !== 'string' || typeof client_email !== 'string') throw new SetupError('sa_fields')
-  const pem = typeof private_key === 'string' ? normalizePem(private_key) : null
-  if (!pem) throw new SetupError('sa_key')
-  return { project_id, client_email, private_key: pem }
-}
-
-let account: Account | null = null
-function getAccount(): Account {
-  return (account ??= parseAccount(process.env.FIREBASE_SERVICE_ACCOUNT))
-}
-
-const b64u = (v: string | Buffer) => Buffer.from(v).toString('base64url')
 
 // ---------- التحقق من توكن تسجيل الدخول ----------
 type Jwk = { kid: string; kty: string; n: string; e: string }
@@ -84,7 +50,7 @@ async function getKeys(force = false): Promise<Jwk[]> {
 
 /** يرجع uid إذا التوكن صحيح (توقيع Google + المشروع + الصلاحية)، وإلا يرمي خطأ */
 async function verifyToken(token: string): Promise<string> {
-  const pid = getAccount().project_id
+  const pid = projectId()
   const parts = token.split('.')
   if (parts.length !== 3) throw new Error('format')
   const header = JSON.parse(Buffer.from(parts[0], 'base64url').toString())
@@ -104,123 +70,62 @@ async function verifyToken(token: string): Promise<string> {
   return p.sub
 }
 
-// ---------- Firestore عبر REST ----------
-const emu = process.env.FIRESTORE_EMULATOR_HOST
-let oauth: { token: string; until: number } | null = null
-async function accessToken(): Promise<string> {
-  if (emu) return 'owner'
-  if (oauth && oauth.until > Date.now()) return oauth.token
-  const a = getAccount()
-  const iat = Math.floor(Date.now() / 1000)
-  const unsigned = `${b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))}.${b64u(
-    JSON.stringify({ iss: a.client_email, scope: 'https://www.googleapis.com/auth/datastore', aud: 'https://oauth2.googleapis.com/token', iat, exp: iat + 3600 }),
-  )}`
-  const sig = createSign('RSA-SHA256').update(unsigned).sign(a.private_key, 'base64url')
-  const res = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${unsigned}.${sig}` }),
-    signal: AbortSignal.timeout(5_000),
-  })
-  if (!res.ok) {
-    const e = ((await res.json().catch(() => ({}))) as { error?: string }).error ?? ''
-    throw new SetupError(`oauth_${res.status}_${e}`) // مثل oauth_400_invalid_grant (بدون أسرار)
-  }
-  const j = (await res.json()) as { access_token: string; expires_in: number }
-  oauth = { token: j.access_token, until: Date.now() + (j.expires_in - 120) * 1000 }
-  return oauth.token
+// ---------- عدّاد الأسئلة (Netlify Blobs) ----------
+/** تاريخ اليوم بتوقيت عمّان (يبدأ العدّاد من جديد عند منتصف الليل) */
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date())
+
+type Slots = {
+  set(key: string, data: string, opts?: { onlyIfNew?: boolean }): Promise<{ modified: boolean }>
+  list(opts: { prefix: string }): Promise<{ blobs: { key: string }[] }>
+  delete(key: string): Promise<void>
+}
+let store: Slots | null = null
+const slots = () => (store ??= getStore('ai-usage') as unknown as Slots)
+/** للاختبار المحلي فقط */
+export const __setStore = (s: Slots) => {
+  store = s
 }
 
-type FsValue = { stringValue?: string; integerValue?: string; arrayValue?: { values?: FsValue[] } }
-type FsDoc = { fields?: Record<string, FsValue> }
+/**
+ * لكل مستخدم 3 «خانات» باليوم. حجز الخانة عملية ذرّية (onlyIfNew)، فما حدا يتجاوز الحد
+ * حتى بطلبات متزامنة، والمتصفح ما بيقدر يلمس العدّاد لأنه بالسيرفر.
+ */
+const prefix = (uid: string) => `${encodeURIComponent(uid)}/${today()}/`
 
-async function fs(path: string, init: RequestInit = {}): Promise<Response> {
-  const root = emu ? `http://${emu}/v1` : 'https://firestore.googleapis.com/v1'
-  return fetch(`${root}/projects/${getAccount().project_id}/databases/(default)/documents${path}`, {
-    ...init,
-    headers: { authorization: `Bearer ${await accessToken()}`, 'content-type': 'application/json' },
+async function readRemaining(uid: string): Promise<number> {
+  const { blobs } = await slots().list({ prefix: prefix(uid) })
+  return Math.max(0, DAILY_LIMIT - blobs.length)
+}
+
+/** يرجع مفتاح الخانة المحجوزة، أو null إذا خلصت الأسئلة */
+async function reserve(uid: string): Promise<string | null> {
+  for (let i = 0; i < DAILY_LIMIT; i++) {
+    const key = `${prefix(uid)}${i}`
+    if ((await slots().set(key, '1', { onlyIfNew: true })).modified) return key
+  }
+  return null
+}
+
+/** إذا فشل Gemini ما منحسب السؤال على المستخدم */
+const refund = (key: string) => slots().delete(key)
+
+// ---------- قراءة الساعات من Firestore بصلاحية المستخدم ----------
+async function fsGet(path: string, idToken: string): Promise<Response> {
+  const root = process.env.FIRESTORE_EMULATOR_HOST ? `http://${process.env.FIRESTORE_EMULATOR_HOST}/v1` : 'https://firestore.googleapis.com/v1'
+  return fetch(`${root}/projects/${projectId()}/databases/(default)/documents${path}`, {
+    headers: { authorization: `Bearer ${idToken}` },
     signal: AbortSignal.timeout(6_000),
   })
 }
 
-/** تاريخ اليوم بتوقيت عمّان (يبدأ العدّاد من جديد عند منتصف الليل) */
-const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date())
-
-/**
- * عدّاد الأسئلة بمجموعة aiUsage. هي خارج users/{uid} عمداً،
- * لأن قواعد Firestore ما بتسمح للمتصفح يقرأ أو يكتب فيها، فما حدا يقدر يصفّر عدّاده.
- * التعديل بمعاملة (transaction) حتى ما يتجاوز أحد الحد بطلبات متزامنة.
- */
-const usageDoc = (uid: string) => `/aiUsage/${encodeURIComponent(uid)}`
-
-function readUsage(d: FsDoc | null): { day: string; count: number } {
-  return { day: d?.fields?.day?.stringValue ?? '', count: Number(d?.fields?.count?.integerValue ?? 0) }
-}
-
-async function getUsage(uid: string): Promise<{ day: string; count: number }> {
-  const res = await fs(usageDoc(uid))
-  if (res.status === 404) return { day: '', count: 0 }
-  if (!res.ok) throw new Error(`usage ${res.status}`)
-  return readUsage((await res.json()) as FsDoc)
-}
-
-async function readRemaining(uid: string): Promise<number> {
-  const u = await getUsage(uid)
-  return u.day === today() ? Math.max(0, DAILY_LIMIT - u.count) : DAILY_LIMIT
-}
-
-/** يغيّر العدّاد بمعاملة. check يقرر إذا مسموح، وnext يحسب القيمة الجديدة. يرجع false إذا ما انسمح. */
-async function mutateUsage(uid: string, step: (cur: { day: string; count: number }) => number | null): Promise<boolean> {
-  const a = getAccount()
-  for (let attempt = 0; attempt < 6; attempt++) {
-    const begin = await fs(':beginTransaction', { method: 'POST', body: JSON.stringify({ options: { readWrite: {} } }) })
-    if (!begin.ok) throw new Error(`begin ${begin.status}`)
-    const { transaction } = (await begin.json()) as { transaction: string }
-    const got = await fs(':batchGet', {
-      method: 'POST',
-      body: JSON.stringify({ documents: [`projects/${a.project_id}/databases/(default)/documents${usageDoc(uid)}`], transaction }),
-    })
-    if (!got.ok) throw new Error(`get ${got.status}`)
-    const found = ((await got.json()) as { found?: FsDoc }[])[0]?.found ?? null
-    const cur = readUsage(found)
-    const next = step({ day: cur.day === today() ? cur.day : '', count: cur.day === today() ? cur.count : 0 })
-    if (next === null) {
-      await fs(':rollback', { method: 'POST', body: JSON.stringify({ transaction }) }).catch(() => {})
-      return false
-    }
-    const commit = await fs(':commit', {
-      method: 'POST',
-      body: JSON.stringify({
-        transaction,
-        writes: [
-          {
-            update: {
-              name: `projects/${a.project_id}/databases/(default)/documents${usageDoc(uid)}`,
-              fields: { day: { stringValue: today() }, count: { integerValue: String(next) } },
-            },
-          },
-        ],
-      }),
-    })
-    if (commit.ok) return true
-    if (commit.status === 409 || commit.status === 400 || commit.status === 429) {
-      await new Promise((r) => setTimeout(r, 30 + Math.random() * 120)) // تعارض مع طلب متزامن: نعيد المحاولة
-      continue
-    }
-    throw new Error(`commit ${commit.status}`)
-  }
-  throw new Error('contention')
-}
-
-const reserve = (uid: string) => mutateUsage(uid, (c) => (c.count >= DAILY_LIMIT ? null : c.count + 1))
-/** إذا فشل Gemini ما منحسب السؤال على المستخدم */
-const refund = (uid: string) => mutateUsage(uid, (c) => (c.count > 0 && c.day === today() ? c.count - 1 : null))
+type FsValue = { stringValue?: string; arrayValue?: { values?: FsValue[] } }
+type FsDoc = { fields?: Record<string, FsValue> }
 
 type WatchLine = { brand: string; model: string; dial: string; strap: string; year: string; wornCount: number; lastWorn: string }
 
 /** نقرأ الساعات من Firestore بالسيرفر. نرسل لـ Gemini الوصف فقط: بدون أسعار أو أرقام تسلسلية أو صور. */
-async function loadWatches(uid: string): Promise<WatchLine[]> {
-  const res = await fs(`/users/${encodeURIComponent(uid)}/watches?pageSize=${MAX_WATCHES}`)
+async function loadWatches(uid: string, idToken: string): Promise<WatchLine[]> {
+  const res = await fsGet(`/users/${encodeURIComponent(uid)}/watches?pageSize=${MAX_WATCHES}`, idToken)
   if (!res.ok) throw new Error(`watches ${res.status}`)
   const { documents = [] } = (await res.json()) as { documents?: FsDoc[] }
   const s = (v: FsValue | undefined, n = 60) => (typeof v?.stringValue === 'string' ? v.stringValue.slice(0, n) : '')
@@ -298,11 +203,10 @@ export default async (req: Request): Promise<Response> => {
   if (!token) return fail(401, 'auth', 'لازم تسجل دخولك أولاً.')
 
   try {
-    getAccount()
-  } catch (e) {
-    const code = e instanceof SetupError ? e.message : 'sa_error'
-    console.error('FIREBASE_SERVICE_ACCOUNT problem:', code)
-    return fail(500, 'server', `في مشكلة بإعدادات الخدمة (${code}). جرّب لاحقاً.`)
+    projectId()
+  } catch {
+    console.error('missing VITE_FIREBASE_PROJECT_ID')
+    return fail(500, 'server', 'في مشكلة بإعدادات الخدمة (no_project_id). جرّب لاحقاً.')
   }
   let uid: string
   try {
@@ -331,18 +235,19 @@ export default async (req: Request): Promise<Response> => {
     const image = parseImage(body.image)
     if (image === 'bad') return fail(400, 'bad_image', 'الصورة غير صالحة أو كبيرة. جرّب صورة ثانية.')
 
-    if (!(await reserve(uid))) {
+    const slot = await reserve(uid)
+    if (!slot) {
       return fail(429, 'limit', `خلصت أسئلتك لليوم (${DAILY_LIMIT}). بترجع بكرا.`, { remaining: 0, limit: DAILY_LIMIT })
     }
 
     let answer: string | null = null
     try {
-      answer = await callGemini(question, await loadWatches(uid), image)
+      answer = await callGemini(question, await loadWatches(uid, token), image)
     } catch {
       answer = null
     }
     if (!answer) {
-      await refund(uid).catch(() => {})
+      await refund(slot).catch(() => {})
       return fail(502, 'ai_failed', 'ما قدرت أجاوب هلأ. ما انحسب عليك سؤال، جرّب كمان شوي.', {
         remaining: await readRemaining(uid).catch(() => undefined),
         limit: DAILY_LIMIT,
