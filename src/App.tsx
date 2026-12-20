@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import { useAuth } from './authContext'
+import { Ai } from './pages/Ai'
 import { Brand } from './components/Brand'
 import { Layout } from './components/Layout'
 import { firebaseReady } from './lib/firebase'
@@ -55,6 +56,7 @@ function Routing() {
         <Route path="watch/:id" element={<WatchDetail />} />
         <Route path="share" element={<ShareCard />} />
         <Route path="wishlist" element={<Wishlist />} />
+        <Route path="ai" element={<Ai />} />
         <Route path="explore" element={<Explore />} />
         <Route path="u/:handle" element={<Collector />} />
         <Route path="profile" element={<Profile />} />
