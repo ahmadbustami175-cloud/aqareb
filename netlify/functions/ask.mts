@@ -24,6 +24,9 @@ const json = (status: number, body: Record<string, unknown>) =>
 const fail = (status: number, error: string, message: string, extra: Record<string, unknown> = {}) =>
   json(status, { error, message, ...extra })
 
+/** الاسم المعتمد GEMINI_API_KEY، ونقبل GEMINI كمان لأنو هيك انحفظ على Netlify */
+const geminiKey = () => process.env.GEMINI_API_KEY || process.env.GEMINI || ''
+
 class SetupError extends Error {}
 
 // ---------- إعدادات Firebase (حساب الخدمة) ----------
@@ -250,7 +253,7 @@ async function callGemini(question: string, watches: WatchLine[], image: Image |
   if (image) parts.push({ inlineData: { mimeType: image.mime, data: image.data } })
   const res = await fetch(`${base}/v1beta/models/${MODEL}:generateContent`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY ?? '' },
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': geminiKey() },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: SYSTEM }] },
       contents: [{ role: 'user', parts }],
@@ -289,7 +292,7 @@ export default async (req: Request): Promise<Response> => {
   try {
     if (req.method === 'GET') return json(200, { remaining: await readRemaining(uid), limit: DAILY_LIMIT })
 
-    if (!process.env.GEMINI_API_KEY) {
+    if (!geminiKey()) {
       console.error('missing GEMINI_API_KEY')
       return fail(500, 'server', 'خدمة الذكاء الاصطناعي مو جاهزة حالياً.')
     }
