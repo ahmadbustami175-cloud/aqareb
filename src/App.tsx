@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { useAuth } from './authContext'
 import { Ai } from './pages/Ai'
@@ -16,6 +17,16 @@ import { Wishlist } from './pages/Wishlist'
 import { StoreProvider } from './store'
 import { useStore } from './storeContext'
 
+const subscribeOnline = (cb: () => void) => {
+  window.addEventListener('online', cb)
+  window.addEventListener('offline', cb)
+  return () => {
+    window.removeEventListener('online', cb)
+    window.removeEventListener('offline', cb)
+  }
+}
+const useOnline = () => useSyncExternalStore(subscribeOnline, () => navigator.onLine)
+
 function Centered({ children }: { children: React.ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-[520px] flex-col justify-center px-[18px] py-10">
@@ -28,6 +39,7 @@ function Centered({ children }: { children: React.ReactNode }) {
 function Routing() {
   const { ready, syncError } = useStore()
   const { signOut } = useAuth()
+  const online = useOnline()
   if (!ready) {
     return (
       <Centered>
@@ -41,7 +53,9 @@ function Routing() {
               </div>
             </>
           ) : (
-            <p className="text-muted">عم نحمّل مجموعتك...</p>
+            <p className="text-muted">
+              {online ? 'عم نحمّل مجموعتك...' : 'ما في إنترنت. التطبيق مفتوح، بس ساعاتك بتنحمّل لما يرجع الاتصال.'}
+            </p>
           )}
         </div>
       </Centered>
