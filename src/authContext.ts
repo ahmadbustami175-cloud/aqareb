@@ -7,6 +7,10 @@ export type AuthState = {
   /** يرجع رسالة خطأ بالعربي، أو null إذا نجح/أُلغي */
   signIn: () => Promise<string | null>
   signOut: () => Promise<void>
+  /** وضع التجربة بدون حساب (بيانات محلية فقط) */
+  guest: boolean
+  startGuest: () => void
+  exitGuest: () => void
 }
 
 export const AuthContext = createContext<AuthState | null>(null)

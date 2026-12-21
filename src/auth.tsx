@@ -22,14 +22,36 @@ function explain(code: string): string | null {
   }
 }
 
+const GUEST_KEY = 'aqareb-guest'
+const readGuest = () => {
+  try {
+    return localStorage.getItem(GUEST_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+const writeGuest = (on: boolean) => {
+  try {
+    if (on) localStorage.setItem(GUEST_KEY, '1')
+    else localStorage.removeItem(GUEST_KEY)
+  } catch {
+    /* تجاهل */
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(Boolean(auth))
+  const [guest, setGuest] = useState(readGuest)
 
   useEffect(() => {
     if (!auth) return
     return onAuthStateChanged(auth, (u) => {
       setUser(u)
+      if (u) {
+        writeGuest(false)
+        setGuest(false)
+      }
       setLoading(false)
     })
   }, [])
@@ -50,8 +72,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut: async () => {
         if (auth) await fbSignOut(auth)
       },
+      guest: guest && !user,
+      startGuest: () => {
+        writeGuest(true)
+        setGuest(true)
+      },
+      exitGuest: () => {
+        writeGuest(false)
+        setGuest(false)
+      },
     }),
-    [loading, user],
+    [loading, user, guest],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

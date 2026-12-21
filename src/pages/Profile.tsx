@@ -9,6 +9,42 @@ import { useStore } from '../storeContext'
 
 /** ملفي: الاسم، الاسم المستعار، ومفتاح "اجعل مجموعتي عامة" (مطفي افتراضياً) */
 export function Profile() {
+  const { guest } = useStore()
+  return guest ? <GuestProfile /> : <AccountProfile />
+}
+
+/** ملف الضيف: الاسم والنبذة محلياً فقط */
+function GuestProfile() {
+  const { profile, updateProfile } = useStore()
+  const { exitGuest } = useAuth()
+  const [name, setName] = useState(profile.name)
+  const [saved, setSaved] = useState(false)
+  return (
+    <>
+      <Brand />
+      <h2 className="mb-4 text-[1.6rem]">ملفي</h2>
+      <section className="panel">
+        <h2 className="text-[1.2rem]">معلوماتي</h2>
+        <div className="fields">
+          <label>
+            الاسم الظاهر
+            <input value={name} maxLength={NAME_MAX} onChange={(e) => { setName(e.target.value); setSaved(false) }} />
+          </label>
+        </div>
+        <p role="status" className="min-h-6 text-[0.9rem] text-tq">{saved ? 'انحفظ على هذا الجهاز.' : ''}</p>
+        <button className="btn" onClick={() => { updateProfile({ name: name.trim() }); setSaved(true) }} disabled={name.trim() === profile.name}>حفظ</button>
+      </section>
+      <section className="panel mt-4">
+        <h2 className="text-[1.2rem]">الحساب</h2>
+        <p className="mt-2 text-[0.92rem] text-muted">أنت بوضع التجربة. سجّل دخول لتحفظ مجموعتك بحسابك وتستخدم المجتمع و«شو ألبس؟».</p>
+        <button className="btn mt-3" onClick={exitGuest}>سجّل دخول للحفظ</button>
+        <p className="mt-3 text-[0.85rem] text-muted"><a className="text-gold underline" href="/privacy.html">سياسة الخصوصية</a></p>
+      </section>
+    </>
+  )
+}
+
+function AccountProfile() {
   const { uid, profile, watches, notifyError } = useStore()
   const { user } = useAuth()
   const [delOpen, setDelOpen] = useState(false)

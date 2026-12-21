@@ -4,6 +4,8 @@ import type { Profile, Watch, WishItem } from './types'
 
 export type Store = {
   uid: string
+  /** وضع التجربة بدون حساب: كل شي محلي ولا شي بيتكتب على Firestore */
+  guest: boolean
   watches: Watch[]
   wishlist: WishItem[]
   profile: Profile

@@ -38,14 +38,20 @@ const tabs = [
 ]
 
 export function Layout() {
-  const { user, signOut } = useAuth()
-  const { syncError, clearSyncError } = useStore()
+  const { user, signOut, exitGuest } = useAuth()
+  const { syncError, clearSyncError, guest } = useStore()
   const name = user?.displayName || user?.email || ''
 
   return (
     <>
+      {guest && (
+        <div className="sticky top-0 z-[6] flex flex-wrap items-center justify-between gap-2 border-b border-gold bg-surface px-[18px] py-2 text-[0.85rem]">
+          <span>أنت بوضع التجربة، بياناتك محفوظة على هذا الجهاز فقط</span>
+          <button className="btn shrink-0 px-3 py-1 text-[0.85rem]" onClick={exitGuest}>سجّل دخول للحفظ</button>
+        </div>
+      )}
       <main className="mx-auto max-w-[980px] px-[18px] pb-[130px] pt-4">
-        <div className="mb-3 flex items-center justify-between gap-3 text-[0.85rem] text-muted">
+        {!guest && <div className="mb-3 flex items-center justify-between gap-3 text-[0.85rem] text-muted">
           <span className="flex min-w-0 items-center gap-2">
             {user?.photoURL && <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="size-7 shrink-0 rounded-full border border-line" />}
             <span className="truncate">{name}</span>
@@ -53,7 +59,7 @@ export function Layout() {
           <button className="btn btn-ghost shrink-0 px-3 py-1 text-[0.85rem]" onClick={() => void signOut()}>
             تسجيل الخروج
           </button>
-        </div>
+        </div>}
         {syncError && (
           <div role="alert" className="mb-4 flex items-start justify-between gap-3 rounded border border-warn px-3.5 py-2.5 text-[0.9rem] text-warn">
             <span>{syncError}</span>
@@ -62,8 +68,8 @@ export function Layout() {
         )}
         <Outlet />
       </main>
-      <ImportPrompt />
-      <PublicSync />
+      {!guest && <ImportPrompt />}
+      {!guest && <PublicSync />}
       <nav
         aria-label="التنقل"
         className="fixed inset-x-0 bottom-0 z-[5] flex border-t border-gold bg-surface"
