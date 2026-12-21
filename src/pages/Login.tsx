@@ -68,7 +68,9 @@ export function Login() {
           </>
         )}
       </section>
-      <p className="mt-5 text-center text-[0.8rem] text-muted">صور الساعات بتضل على جهازك فقط.</p>
+      <p className="mt-5 text-center text-[0.8rem] text-muted">صور الساعات بتضل على جهازك فقط.{' '}
+        <a className="text-gold underline" href="/privacy.html">سياسة الخصوصية</a>
+      </p>
     </main>
   )
 }
