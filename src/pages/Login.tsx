@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Brand } from '../components/Brand'
 import { useAuth } from '../authContext'
+import { appUrl, copyText, detectInAppBrowser } from '../lib/inAppBrowser'
 
 function GoogleG() {
   return (
@@ -18,6 +19,12 @@ export function Login() {
   const { signIn } = useAuth()
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const [copied, setCopied] = useState<'yes' | 'no' | ''>('')
+  // المتصفح الداخلي (إنستغرام، فيسبوك...): جوجل بتمنع الدخول منه، فما منعرض الزر
+  const inApp = detectInAppBrowser()
+  const url = appUrl()
+
+  const copy = async () => setCopied((await copyText(url)) ? 'yes' : 'no')
 
   const go = async () => {
     setBusy(true)
@@ -35,15 +42,31 @@ export function Login() {
         <p className="mb-6 mt-2 text-[0.95rem] text-muted">
           سجّل دخولك بحساب جوجل لتنحفظ مجموعتك بحسابك وتوصلها من أي جهاز. كل واحد بيشوف مجموعته هو بس.
         </p>
-        <button
-          className="mx-auto flex w-full max-w-[320px] items-center justify-center gap-3 rounded border border-transparent bg-white px-[18px] py-[11px] font-semibold text-[#1f1f1f] hover:bg-[#f1f3f6]"
-          onClick={go}
-          disabled={busy}
-        >
-          <GoogleG />
-          {busy ? 'عم نفتح نافذة جوجل...' : 'الدخول بحساب Google'}
-        </button>
-        <p role="alert" className="mt-4 min-h-6 text-[0.88rem] text-warn">{err}</p>
+        {inApp ? (
+          <div role="alert" className="rounded border border-gold p-4 text-start">
+            <h3 className="font-display text-[1.2rem] text-gold">افتح عقارب من المتصفح لتسجيل الدخول</h3>
+            <p className="mt-2 text-[0.92rem] leading-7">
+              جوجل بتمنع تسجيل الدخول من متصفح {inApp} الداخلي. اضغط النقاط الثلاث ⋮ ثم «افتح في المتصفح» (أو انسخ الرابط والصقه بمتصفحك).
+            </p>
+            <p className="ltr mt-3 select-all break-all rounded border border-line bg-navy px-3 py-2 text-[0.85rem] text-muted">{url}</p>
+            <button className="btn mt-3 w-full" onClick={copy}>
+              {copied === 'yes' ? 'اننسخ الرابط ✓' : 'نسخ الرابط'}
+            </button>
+            {copied === 'no' && <p className="mt-2 text-[0.85rem] text-warn">ما زبط النسخ تلقائياً. اضغط مطولاً على الرابط فوق وانسخه.</p>}
+          </div>
+        ) : (
+          <>
+            <button
+              className="mx-auto flex w-full max-w-[320px] items-center justify-center gap-3 rounded border border-transparent bg-white px-[18px] py-[11px] font-semibold text-[#1f1f1f] hover:bg-[#f1f3f6]"
+              onClick={go}
+              disabled={busy}
+            >
+              <GoogleG />
+              {busy ? 'عم نفتح نافذة جوجل...' : 'الدخول بحساب Google'}
+            </button>
+            <p role="alert" className="mt-4 min-h-6 text-[0.88rem] text-warn">{err}</p>
+          </>
+        )}
       </section>
       <p className="mt-5 text-center text-[0.8rem] text-muted">صور الساعات بتضل على جهازك فقط.</p>
     </main>
