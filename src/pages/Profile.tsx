@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../authContext'
 import { Brand } from '../components/Brand'
+import { deleteAccount } from '../lib/deleteAccount'
 import { handleError, NAME_MAX, normalizeHandle, saveIdentity, setPublic } from '../lib/community'
 import { countWord } from '../lib/watchUtils'
 import { useStore } from '../storeContext'
@@ -8,6 +10,10 @@ import { useStore } from '../storeContext'
 /** ملفي: الاسم، الاسم المستعار، ومفتاح "اجعل مجموعتي عامة" (مطفي افتراضياً) */
 export function Profile() {
   const { uid, profile, watches, notifyError } = useStore()
+  const { user } = useAuth()
+  const [delOpen, setDelOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [delErr, setDelErr] = useState('')
   const [name, setName] = useState(profile.name)
   const [handle, setHandle] = useState(profile.publicHandle)
   const [saving, setSaving] = useState(false)
@@ -49,6 +55,15 @@ export function Profile() {
       notifyError(on ? 'تعذّر نشر مجموعتك. جرّب مرة ثانية.' : 'تعذّر إخفاء مجموعتك. جرّب مرة ثانية.')
     }
     setBusy(false)
+  }
+
+  const removeAccount = async () => {
+    if (!user) return
+    setDeleting(true)
+    setDelErr('')
+    const e = await deleteAccount(user, profile.publicHandle)
+    if (e) setDelErr(e)
+    setDeleting(false) // عند النجاح بيتسجّل الخروج تلقائياً وبترجع شاشة الدخول
   }
 
   return (
@@ -122,6 +137,34 @@ export function Profile() {
 
         {profile.isPublic && profile.publicHandle && (
           <Link to={`/u/${profile.publicHandle}`} className="btn btn-ghost mt-4 inline-block">شوف صفحتي كما يراها الناس</Link>
+        )}
+      </section>
+
+      <section className="panel mt-4">
+        <h2 className="text-[1.2rem]">حذف الحساب</h2>
+        <p className="mt-2 text-[0.92rem] text-muted">
+          بتقدر تحذف حسابك وكل بياناتك نهائياً بأي وقت. تفاصيل أكتر بـ <a className="text-gold underline" href="/privacy.html">سياسة الخصوصية</a>.
+        </p>
+        {!delOpen ? (
+          <button className="btn btn-danger mt-3" onClick={() => setDelOpen(true)}>حذف حسابي</button>
+        ) : (
+          <div className="mt-3 rounded border border-warn p-3.5">
+            <b className="text-warn">رح ينحذف نهائياً وما في رجعة:</b>
+            <ul className="my-2 list-disc ps-5 text-[0.92rem]">
+              <li>كل ساعاتك وقائمة أمنياتك وملفك ({countWord(watches.length, ['ساعة واحدة', 'ساعتان', 'ساعات', 'ساعة'])})</li>
+              <li>صفحتك العامة واسمك المستعار (إن وُجدت)</li>
+              <li>المتابعات، وصور الساعات من هذا الجهاز</li>
+              <li>حساب الدخول نفسه</li>
+            </ul>
+            <p className="text-[0.85rem] text-muted">رح نطلب منك تأكيد بحساب جوجل قبل الحذف.</p>
+            <div className="mt-3 flex flex-wrap gap-2.5">
+              <button className="btn btn-danger" onClick={() => void removeAccount()} disabled={deleting}>
+                {deleting ? 'عم نحذف...' : 'نعم، احذف حسابي وبياناتي'}
+              </button>
+              <button className="btn btn-ghost" onClick={() => setDelOpen(false)} disabled={deleting}>تراجع</button>
+            </div>
+            {delErr && <p role="alert" className="mt-3 text-[0.9rem] text-warn">{delErr}</p>}
+          </div>
         )}
       </section>
     </>

@@ -81,6 +81,16 @@ type Slots = {
 }
 let store: Slots | null = null
 const slots = () => (store ??= getStore({ name: 'ai-usage', consistency: 'strong' }) as unknown as Slots)
+type Reports = {
+  setJSON(key: string, data: unknown): Promise<unknown>
+  list(opts: { prefix: string }): Promise<{ blobs: { key: string }[] }>
+}
+let reportStore: Reports | null = null
+const reports = () => (reportStore ??= getStore({ name: 'ai-reports', consistency: 'strong' }) as unknown as Reports)
+/** للاختبار المحلي فقط */
+export const __setReports = (r: Reports) => {
+  reportStore = r
+}
 /** للاختبار المحلي فقط */
 export const __setStore = (s: Slots) => {
   store = s
@@ -109,6 +119,30 @@ async function reserve(uid: string): Promise<{ key: string; used: number } | nul
 
 /** إذا فشل Gemini ما منحسب السؤال على المستخدم */
 const refund = (key: string) => slots().delete(key)
+
+// ---------- بلاغات المستخدمين عن ردود الذكاء الاصطناعي (سياسة جوجل بلاي) ----------
+const REPORT_REASONS = ['inappropriate', 'inaccurate', 'irrelevant', 'other']
+const MAX_REPORTS_PER_DAY = 10
+const clip = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : '')
+
+/** يحفظ البلاغ بـ Netlify Blobs (مخزن ai-reports) لتراجعه من لوحة Netlify. لا يحسب من أسئلة المستخدم ولا يستدعي Gemini. */
+async function saveReport(uid: string, r: Record<string, unknown>): Promise<Response> {
+  const reason = clip(r.reason, 20)
+  if (!REPORT_REASONS.includes(reason)) return fail(400, 'bad_report', 'اختار سبب البلاغ.')
+  const prefix = `${today()}/${encodeURIComponent(uid)}/`
+  if ((await reports().list({ prefix })).blobs.length >= MAX_REPORTS_PER_DAY) {
+    return fail(429, 'report_limit', 'وصلت للحد الأقصى من البلاغات اليوم. شكراً لك.')
+  }
+  await reports().setJSON(`${prefix}${Date.now()}`, {
+    at: new Date().toISOString(),
+    uid,
+    reason,
+    note: clip(r.note, 300),
+    question: clip(r.question, MAX_QUESTION),
+    answer: clip(r.answer, 3000),
+  })
+  return json(200, { ok: true })
+}
 
 // ---------- قراءة الساعات من Firestore بصلاحية المستخدم ----------
 async function fsGet(path: string, idToken: string): Promise<Response> {
@@ -219,17 +253,19 @@ export default async (req: Request): Promise<Response> => {
   try {
     if (req.method === 'GET') return json(200, { remaining: await readRemaining(uid), limit: DAILY_LIMIT })
 
-    if (!process.env.GEMINI_API_KEY) {
-      console.error('missing GEMINI_API_KEY')
-      return fail(500, 'server', 'خدمة الذكاء الاصطناعي مو جاهزة حالياً.')
-    }
-
     let body: Record<string, unknown>
     try {
       body = (await req.json()) as Record<string, unknown>
     } catch {
       return fail(400, 'bad_request', 'الطلب غير مفهوم.')
     }
+    if (body.report && typeof body.report === 'object') return await saveReport(uid, body.report as Record<string, unknown>)
+
+    if (!process.env.GEMINI_API_KEY) {
+      console.error('missing GEMINI_API_KEY')
+      return fail(500, 'server', 'خدمة الذكاء الاصطناعي مو جاهزة حالياً.')
+    }
+
     const question = typeof body.question === 'string' ? body.question.trim() : ''
     if (!question) return fail(400, 'empty', 'اكتب سؤالك أولاً.')
     if (question.length > MAX_QUESTION) return fail(400, 'too_long', `السؤال طويل. الحد الأقصى ${MAX_QUESTION} حرف.`)

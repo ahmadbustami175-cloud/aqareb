@@ -8,3 +8,12 @@ const key = (uid: string) => `aqareb-photos-v1:${uid}`
 
 export const loadPhotos = (uid: string): PhotoMap => readStored<PhotoMap>(key(uid), () => ({}))
 export const savePhotos = (uid: string, m: PhotoMap) => writeStored(key(uid), m)
+
+/** حذف صور هذا المستخدم من الجهاز (عند حذف الحساب) */
+export const clearPhotos = (uid: string) => {
+  try {
+    localStorage.removeItem(key(uid))
+  } catch {
+    /* تجاهل */
+  }
+}

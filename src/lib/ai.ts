@@ -50,6 +50,23 @@ export async function ask(question: string, image: { mime: string; data: string 
   return { ok: true, answer: d.answer as string, remaining: d.remaining as number, limit: d.limit as number }
 }
 
+export const REPORT_REASONS = {
+  inappropriate: 'رد غير لائق أو مسيء',
+  inaccurate: 'معلومة غير دقيقة',
+  irrelevant: 'رد ما إله علاقة بسؤالي',
+  other: 'سبب آخر',
+} as const
+export type ReportReason = keyof typeof REPORT_REASONS
+
+/** بلاغ عن رد الذكاء الاصطناعي: بينحفظ عند صاحب التطبيق للمراجعة، ولا بيحسب من أسئلتك */
+export async function reportAnswer(question: string, answer: string, reason: ReportReason, note: string): Promise<void> {
+  await call((t) => ({
+    method: 'POST',
+    headers: { authorization: `Bearer ${t}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ report: { reason, note, question, answer } }),
+  }))
+}
+
 const MAX_BYTES = 900_000
 
 /**
