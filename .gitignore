@@ -28,3 +28,6 @@ dist-preview
 .env
 .env.*
 !.env.example
+
+# ذاكرة Graphify المؤقتة (تتغير مع كل جلسة)
+graphify-out/cache/
