@@ -16,7 +16,7 @@ function GoogleG() {
 
 /** شاشة تسجيل الدخول */
 export function Login() {
-  const { signIn } = useAuth()
+  const { signIn, startGuest } = useAuth()
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [copied, setCopied] = useState<'yes' | 'no' | ''>('')
@@ -67,6 +67,8 @@ export function Login() {
             <p role="alert" className="mt-4 min-h-6 text-[0.88rem] text-warn">{err}</p>
           </>
         )}
+        <button className="btn btn-ghost mx-auto mt-1 w-full max-w-[320px]" onClick={startGuest}>جرّب بدون حساب</button>
+        <p className="mt-2 text-[0.8rem] text-muted">بوضع التجربة بياناتك بتضل على هالجهاز فقط، وميزات المجتمع و«شو ألبس؟» بتحتاج حساب.</p>
       </section>
       <p className="mt-5 text-center text-[0.8rem] text-muted">صور الساعات بتضل على جهازك فقط.{' '}
         <a className="text-gold underline" href="/privacy.html">سياسة الخصوصية</a>

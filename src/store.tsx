@@ -107,6 +107,7 @@ export function StoreProvider({ uid, displayName, children }: { uid: string; dis
     const d = (...path: string[]) => doc(db!, 'users', uid, ...path)
     return {
       uid,
+      guest: false,
       watches,
       wishlist,
       profile,

@@ -4,6 +4,8 @@ import { useAuth } from './authContext'
 import { Ai } from './pages/Ai'
 import { Brand } from './components/Brand'
 import { Layout } from './components/Layout'
+import { LoginRequired } from './components/LoginRequired'
+import { GuestStoreProvider } from './guestStore'
 import { firebaseReady } from './lib/firebase'
 import { Collection } from './pages/Collection'
 import { Collector } from './pages/Collector'
@@ -37,7 +39,7 @@ function Centered({ children }: { children: React.ReactNode }) {
 }
 
 function Routing() {
-  const { ready, syncError } = useStore()
+  const { ready, syncError, guest } = useStore()
   const { signOut } = useAuth()
   const online = useOnline()
   if (!ready) {
@@ -70,9 +72,9 @@ function Routing() {
         <Route path="watch/:id" element={<WatchDetail />} />
         <Route path="share" element={<ShareCard />} />
         <Route path="wishlist" element={<Wishlist />} />
-        <Route path="ai" element={<Ai />} />
-        <Route path="explore" element={<Explore />} />
-        <Route path="u/:handle" element={<Collector />} />
+        <Route path="ai" element={guest ? <LoginRequired /> : <Ai />} />
+        <Route path="explore" element={guest ? <LoginRequired /> : <Explore />} />
+        <Route path="u/:handle" element={guest ? <LoginRequired /> : <Collector />} />
         <Route path="profile" element={<Profile />} />
         <Route path="*" element={<Collection />} />
       </Route>
@@ -82,7 +84,7 @@ function Routing() {
 
 /** بوابة الدخول: إعدادات ناقصة ← تحميل ← تسجيل الدخول ← التطبيق */
 export default function App() {
-  const { status, user } = useAuth()
+  const { status, user, guest } = useAuth()
 
   if (!firebaseReady) {
     return (
@@ -101,6 +103,13 @@ export default function App() {
       <Centered>
         <p className="text-center text-muted">لحظة...</p>
       </Centered>
+    )
+  }
+  if (!user && guest) {
+    return (
+      <GuestStoreProvider>
+        <Routing />
+      </GuestStoreProvider>
     )
   }
   if (!user) return <Login />

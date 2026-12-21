@@ -22,8 +22,8 @@ export function readLegacy(): LegacyData {
   const wishlist = readStored<WishItem[]>(WISHLIST_KEY, () => [])
   const profile = readStored<Partial<Profile> | null>(PROFILE_KEY, () => null)
   return {
-    watches: Array.isArray(watches) && !same(watches, seedWatches()) ? watches : [],
-    wishlist: Array.isArray(wishlist) && !same(wishlist, seedWishlist()) ? wishlist : [],
+    watches: Array.isArray(watches) ? watches.filter((w) => !seedWatches().some((s) => same(s, w))) : [],
+    wishlist: Array.isArray(wishlist) ? wishlist.filter((x) => !seedWishlist().some((s) => same(s, x))) : [],
     profile: safeProfile(profile),
   }
 }
@@ -34,3 +34,6 @@ export const importFlagKey = (uid: string) => `aqareb-import:${uid}`
 
 // بعد ما يستورد حساب بيانات الجهاز، ما نعرضها على حساب ثاني بنفس الجهاز
 export const CLAIM_KEY = 'aqareb-import-claimed'
+
+/** بيتحط لما يعدّل الضيف بياناته: بنعرض نقلها لأول حساب يسجّل دخول حتى لو الجهاز سبق وعرض النقل */
+export const GUEST_PENDING_KEY = 'aqareb-guest-pending'

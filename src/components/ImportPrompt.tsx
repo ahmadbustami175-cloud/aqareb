@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { countWord } from '../lib/watchUtils'
-import { CLAIM_KEY, hasLegacy, importFlagKey, readLegacy } from '../lib/localImport'
+import { CLAIM_KEY, GUEST_PENDING_KEY, hasLegacy, importFlagKey, readLegacy } from '../lib/localImport'
 import { useStore } from '../storeContext'
 
 const getFlag = (uid: string) => {
@@ -18,8 +18,16 @@ const claimedByOther = (uid: string) => {
     return true
   }
 }
+const guestPending = () => {
+  try {
+    return localStorage.getItem(GUEST_PENDING_KEY) === '1'
+  } catch {
+    return false
+  }
+}
 const setFlag = (uid: string, v: string) => {
   try {
+    localStorage.removeItem(GUEST_PENDING_KEY)
     localStorage.setItem(importFlagKey(uid), v)
     if (v === 'imported') localStorage.setItem(CLAIM_KEY, uid)
   } catch {
@@ -31,7 +39,7 @@ const setFlag = (uid: string, v: string) => {
 export function ImportPrompt() {
   const { uid, ready, importLegacy } = useStore()
   const [legacy] = useState(readLegacy)
-  const [done, setDone] = useState(() => getFlag(uid) !== null || claimedByOther(uid))
+  const [done, setDone] = useState(() => !guestPending() && (getFlag(uid) !== null || claimedByOther(uid)))
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
 
@@ -68,7 +76,7 @@ export function ImportPrompt() {
         </p>
         <p role="alert" className="min-h-6 text-warn">{err}</p>
         <div className="mt-2 flex flex-wrap gap-2.5">
-          <button className="btn" onClick={doImport} disabled={busy}>{busy ? 'عم أنقل...' : 'نقل لحسابي'}</button>
+          <button className="btn" onClick={doImport} disabled={busy}>{busy ? 'عم أنقل...' : 'انقل ساعاتي لحسابي'}</button>
           <button className="btn btn-ghost" onClick={skip} disabled={busy}>تخطّي</button>
         </div>
       </div>
