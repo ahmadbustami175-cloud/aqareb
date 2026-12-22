@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { useAuth } from './authContext'
-import { Ai } from './pages/Ai'
+import { AiAdvisor } from './pages/AiAdvisor'
+import { AiHome } from './pages/AiHome'
+import { AiOutfit } from './pages/AiOutfit'
 import { Brand } from './components/Brand'
 import { Layout } from './components/Layout'
 import { LoginRequired } from './components/LoginRequired'
@@ -74,7 +76,9 @@ function Routing() {
         <Route path="share" element={<ShareCard />} />
         <Route path="value" element={<Value />} />
         <Route path="wishlist" element={<Wishlist />} />
-        <Route path="ai" element={guest ? <LoginRequired /> : <Ai />} />
+        <Route path="ai" element={guest ? <LoginRequired /> : <AiHome />} />
+        <Route path="ai/outfit" element={guest ? <LoginRequired /> : <AiOutfit />} />
+        <Route path="ai/advisor" element={guest ? <LoginRequired /> : <AiAdvisor />} />
         <Route path="explore" element={guest ? <LoginRequired /> : <Explore />} />
         <Route path="u/:handle" element={guest ? <LoginRequired /> : <Collector />} />
         <Route path="profile" element={<Profile />} />
