@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Hero } from '../components/WatchArt'
 import { DIALS, STRAPS } from '../lib/catalog'
 import { readPhoto } from '../lib/photo'
-import { dueInfo, money, toneClass, today, val } from '../lib/watchUtils'
+import { dueInfo, money, toneClass, today } from '../lib/watchUtils'
+import { chronoUrl, currencyOf, estimateOf, purchaseOf, sortedHistory } from '../lib/valuation'
 import { useStore } from '../storeContext'
 
 export function WatchDetail() {
@@ -31,7 +32,11 @@ export function WatchDetail() {
   const worn = w.worn || []
   const wornToday = worn.includes(today())
   const services = [...(w.services || [])].sort((a, b) => b.date.localeCompare(a.date))
-  const diff = val(w) - (+w.price || 0)
+  const cur = currencyOf(w)
+  const price = purchaseOf(w)
+  const est = estimateOf(w)
+  const diff = price !== null && est !== null ? est - price : null
+  const history = sortedHistory(w).reverse()
 
   const toggleWear = () => updateWatch(w.id, { worn: wornToday ? worn.filter((d) => d !== today()) : [...worn, today()] })
   const setPhoto = async (file: File | undefined) => {
@@ -39,8 +44,12 @@ export function WatchDetail() {
     if (p) updateWatch(w.id, { photo: p })
   }
   const saveValue = () => {
-    const n = +(nowVal === '' ? val(w) : nowVal)
-    if (n >= 0) updateWatch(w.id, { value: n })
+    if (nowVal.trim() === '') return
+    const n = +nowVal
+    if (!isFinite(n) || n < 0) return
+    // كل تحديث بينحفظ بالسجل مع تاريخ اليوم (تحديثان بنفس اليوم = الأخير بيحل محل الأول)
+    const hist = sortedHistory(w).filter((x) => x.date !== today())
+    updateWatch(w.id, { value: n, valueHistory: [...hist, { date: today(), value: n }] })
     setNowVal('')
   }
   const addService = () => {
@@ -108,10 +117,14 @@ export function WatchDetail() {
         <dl className="my-[18px] grid grid-cols-[auto_1fr] gap-x-[18px] gap-y-1">
           <dt className="text-muted">الرقم التسلسلي</dt><dd className="ltr m-0">{w.serial || '—'}</dd>
           <dt className="text-muted">تاريخ الشراء</dt><dd className="m-0">{w.date}</dd>
-          <dt className="text-muted">سعر الشراء</dt><dd className="m-0">{money(w.price)}</dd>
+          {w.ref && <><dt className="text-muted">الرقم المرجعي</dt><dd className="ltr m-0">{w.ref}</dd></>}
+          <dt className="text-muted">سعر الشراء</dt><dd className="m-0">{price !== null ? money(price, cur) : '—'}</dd>
           <dt className="text-muted">دورة الصيانة</dt><dd className="m-0">كل {w.int} سنوات</dd>
           <dt className="text-muted">القيمة الحالية</dt>
-          <dd className="m-0">{money(val(w))} <span className={diff < 0 ? 'text-warn' : ''}>({diff < 0 ? '−' : '+'}{money(Math.abs(diff))})</span></dd>
+          <dd className="m-0">
+            {est !== null ? money(est, cur) : '—'}
+            {diff !== null && <span className={diff < 0 ? 'text-warn' : ''}> ({diff < 0 ? '−' : '+'}{money(Math.abs(diff), cur)})</span>}
+          </dd>
           <dt className="text-muted">مرات اللبس</dt>
           <dd className="m-0">{worn.length}{worn.length ? ` (آخر مرة ${[...worn].sort().pop()})` : ''}</dd>
         </dl>
@@ -123,11 +136,20 @@ export function WatchDetail() {
         <h2 className="text-[1.3rem]">تحديث القيمة</h2>
         <div className="mb-5 mt-2 flex flex-wrap items-end gap-2.5">
           <label className="min-w-[180px] flex-1">
-            تقدير السعر اليوم ($)
-            <input type="number" min="0" step="500" value={nowVal === '' ? val(w) : nowVal} onChange={(e) => setNowVal(e.target.value)} />
+            تقدير السعر اليوم ({cur})
+            <input type="number" min="0" step="any" inputMode="decimal" placeholder={est !== null ? String(est) : ''} value={nowVal} onChange={(e) => setNowVal(e.target.value)} />
           </label>
-          <button className="btn btn-ghost" onClick={saveValue}>تحديث القيمة</button>
+          <button className="btn btn-ghost" onClick={saveValue} disabled={nowVal.trim() === ''}>تحديث القيمة</button>
+          <a className="btn btn-ghost" href={chronoUrl(w)} target="_blank" rel="noopener noreferrer">شوف سعر السوق</a>
         </div>
+        {history.length > 0 && (
+          <ul className="-mt-2 mb-5 list-none space-y-0.5 p-0 text-[0.9rem] text-muted">
+            {history.map((h) => (
+              <li key={h.date}>{h.date}: <span className="text-ink">{money(h.value, cur)}</span></li>
+            ))}
+          </ul>
+        )}
+        <p className="-mt-3 mb-5 text-[0.8rem] text-muted">تقديرات أدخلتها أنت، وليست تقييماً رسمياً.</p>
 
         <h2 className="text-[1.3rem]">العلبة والأوراق</h2>
         <div className="mb-5 mt-2.5 flex flex-wrap gap-[18px]">

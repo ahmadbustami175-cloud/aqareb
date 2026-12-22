@@ -1,5 +1,7 @@
 export type Service = { date: string; note: string; cost: number }
 
+export type ValuePoint = { date: string; value: number }
+
 export type Watch = {
   id: string
   brand: string
@@ -9,7 +11,7 @@ export type Watch = {
   date: string
   price: number
   /** القيمة الحالية التقديرية */
-  value: number
+  value?: number
   dial: string
   strap?: string
   /** كل كم سنة صيانة */
@@ -22,6 +24,12 @@ export type Watch = {
   worn: string[]
   box: { box: number; card: number; inv: number }
   services: Service[]
+  /** عملة الأسعار (الافتراضي USD) */
+  currency?: string
+  /** الرقم المرجعي للموديل (اختياري، خاص) */
+  ref?: string
+  /** سجل تحديثات القيمة التقديرية (خاص بصاحب الحساب) */
+  valueHistory?: ValuePoint[]
   /** وقت الإضافة (لترتيب الساعات) */
   createdAt?: number
 }

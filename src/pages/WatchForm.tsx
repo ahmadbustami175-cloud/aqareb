@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { DIALS, STRAPS } from '../lib/catalog'
+import { CURRENCIES, currencyOf, estimateOf, sortedHistory } from '../lib/valuation'
 import { readPhoto } from '../lib/photo'
-import { newId } from '../lib/watchUtils'
+import { newId, today } from '../lib/watchUtils'
 import { useStore } from '../storeContext'
 import type { Watch, WishItem } from '../types'
 
@@ -17,19 +18,22 @@ type FormState = {
   int: string
   last: string
   value: string
+  currency: string
+  ref: string
   box: boolean
   card: boolean
   inv: boolean
 }
 
 const empty: FormState = {
-  brand: '', model: '', serial: '', date: '', price: '0', dial: 'black', strap: 'steel',
-  int: '5', last: '', value: '', box: false, card: false, inv: false,
+  brand: '', model: '', serial: '', date: '', price: '', dial: 'black', strap: 'steel',
+  int: '5', last: '', value: '', currency: 'USD', ref: '', box: false, card: false, inv: false,
 }
 
 const fromWatch = (w: Watch): FormState => ({
-  brand: w.brand, model: w.model, serial: w.serial, date: w.date, price: String(w.price ?? 0),
-  dial: w.dial, strap: w.strap || 'steel', int: String(w.int), last: w.last, value: String(w.value ?? ''),
+  brand: w.brand, model: w.model, serial: w.serial, date: w.date, price: w.price ? String(w.price) : '',
+  dial: w.dial, strap: w.strap || 'steel', int: String(w.int), last: w.last, value: estimateOf(w) != null ? String(estimateOf(w)) : '',
+  currency: currencyOf(w), ref: w.ref ?? '',
   box: !!w.box?.box, card: !!w.box?.card, inv: !!w.box?.inv,
 })
 
@@ -44,7 +48,7 @@ export function WatchForm() {
   const draft = (location.state as { draft?: WishItem } | null)?.draft
 
   const [f, setF] = useState<FormState>(() =>
-    existing ? fromWatch(existing) : { ...empty, model: draft?.name ?? '', price: String(+(draft?.price ?? 0) || 0) },
+    existing ? fromWatch(existing) : { ...empty, model: draft?.name ?? '', price: +(draft?.price ?? 0) > 0 ? String(+(draft?.price ?? 0)) : '' },
   )
   const [file, setFile] = useState<File | null>(null)
   const [err, setErr] = useState('')
@@ -71,15 +75,25 @@ export function WatchForm() {
     const box = { box: +f.box, card: +f.card, inv: +f.inv }
     const base = {
       brand: f.brand.trim(), model: f.model.trim(), serial: f.serial.trim(), date: f.date,
-      price: +f.price || 0, value: +f.value || +f.price || 0, dial: f.dial,
+      price: +f.price || 0, dial: f.dial,
       strap: f.strap, int: +f.int || 5, last: f.last, box,
+      currency: f.currency, ref: f.ref.trim(),
+    }
+    // القيمة التقديرية اختيارية: إذا تغيّرت نسجّلها بالسجل مع تاريخ اليوم
+    const newVal = f.value.trim() === '' ? null : Math.max(0, +f.value || 0)
+    const oldVal = existing ? estimateOf(existing) : null
+    const valuePatch: Partial<Watch> = {}
+    if (newVal !== null && newVal !== oldVal) {
+      valuePatch.value = newVal
+      const hist = existing ? sortedHistory(existing).filter((x) => x.date !== today()) : []
+      valuePatch.valueHistory = [...hist, { date: today(), value: newVal }]
     }
     if (existing) {
-      updateWatch(existing.id, { ...base, ...(photo ? { photo } : {}) })
+      updateWatch(existing.id, { ...base, ...valuePatch, ...(photo ? { photo } : {}) })
       nav(`/watch/${existing.id}`)
     } else {
       addWatch({
-        id: newId(), ...base, photo: photo || undefined, worn: [],
+        id: newId(), ...base, ...valuePatch, photo: photo || undefined, worn: [],
         services: f.last ? [{ date: f.last, note: 'آخر صيانة مسجّلة', cost: 0 }] : [],
       })
       if (draft) removeWish(draft.id)
@@ -111,8 +125,20 @@ export function WatchForm() {
             <input type="date" value={f.date} onChange={(e) => set('date', e.target.value)} />
           </label>
           <label>
-            سعر الشراء ($)
-            <input type="number" min="0" step="500" value={f.price} onChange={(e) => set('price', e.target.value)} />
+            سعر الشراء (اختياري)
+            <input type="number" min="0" step="any" inputMode="decimal" value={f.price} onChange={(e) => set('price', e.target.value)} />
+          </label>
+          <label>
+            العملة
+            <select value={f.currency} onChange={(e) => set('currency', e.target.value)}>
+              {CURRENCIES.map((c) => (
+                <option key={c.code} value={c.code}>{c.name} ({c.code})</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            الرقم المرجعي (اختياري)
+            <input className="ltr" value={f.ref} onChange={(e) => set('ref', e.target.value)} placeholder="مثال: 311.30.42.30.01.005" />
           </label>
           <label>
             لون الميناء
@@ -143,8 +169,8 @@ export function WatchForm() {
             <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           </label>
           <label>
-            القيمة الحالية التقديرية ($)
-            <input type="number" min="0" step="500" placeholder="فاضي = سعر الشراء" value={f.value} onChange={(e) => set('value', e.target.value)} />
+            القيمة الحالية التقديرية (اختياري)
+            <input type="number" min="0" step="any" inputMode="decimal" placeholder="تقدير منّك، مو تقييم رسمي" value={f.value} onChange={(e) => set('value', e.target.value)} />
           </label>
           <div className="col-span-full flex flex-wrap gap-[18px]">
             {([['box', 'معي العلبة'], ['card', 'معي كرت الضمان'], ['inv', 'معي الفاتورة']] as const).map(([k, n]) => (

@@ -2,14 +2,20 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Brand } from '../components/Brand'
 import { Hero } from '../components/WatchArt'
 import { due, dueInfo, money, toneClass, today, val } from '../lib/watchUtils'
+import { byCurrency, currencyOf } from '../lib/valuation'
 import { useStore } from '../storeContext'
 
 export function Collection() {
   const { watches, updateWatch } = useStore()
   const nav = useNavigate()
 
-  const total = watches.reduce((a, w) => a + (+w.price || 0), 0)
-  const cur = watches.reduce((a, w) => a + val(w), 0)
+  // لا نجمع عملات مختلفة: الأرقام هون للعملة الأكثر استخداماً، وباقي العملات بصفحة «قيمة مجموعتي»
+  const groups = byCurrency(watches)
+  const main = groups[0]
+  const mainCur = main?.cur ?? 'USD'
+  const mainWatches = main?.watches ?? []
+  const total = mainWatches.reduce((a, w) => a + (+w.price || 0), 0)
+  const cur = mainWatches.reduce((a, w) => a + val(w), 0)
   const pl = cur - total
   const top = [...watches].sort((a, b) => (b.worn || []).length - (a.worn || []).length)[0]
   const soon = watches
@@ -38,6 +44,7 @@ export function Collection() {
         <button className="btn btn-ghost" onClick={() => nav('/share')} disabled={!watches.length}>
           شارك مجموعتي
         </button>
+        <Link to="/value" className="btn btn-ghost ms-2.5">قيمة مجموعتي</Link>
       </div>
 
       <section className="panel mb-5">
@@ -59,8 +66,8 @@ export function Collection() {
 
       <div className="gold-rule mb-6 flex flex-wrap gap-7 pb-[30px] pt-3.5">
         <Stat value={String(watches.length)} label="ساعات" />
-        <Stat value={money(cur)} label="القيمة الحالية" />
-        <Stat value={(pl < 0 ? '−' : '+') + money(Math.abs(pl))} label="الربح أو الخسارة" tone={pl < 0 ? 'text-warn' : 'text-tq'} />
+        <Stat value={money(cur, mainCur)} label={groups.length > 1 ? `القيمة الحالية (${mainCur})` : 'القيمة الحالية'} />
+        <Stat value={(pl < 0 ? '−' : '+') + money(Math.abs(pl), mainCur)} label="الربح أو الخسارة" tone={pl < 0 ? 'text-warn' : 'text-tq'} />
         {top && (top.worn || []).length > 0 && <Stat value={top.brand} label={`الأكثر لبساً (${top.worn.length} مرة)`} />}
         {soon && <Stat value={`${soon.w.brand} ${soon.w.model}`} label={dueInfo(soon.w).text} />}
       </div>
@@ -79,7 +86,7 @@ export function Collection() {
                     <p className="m-0 text-[0.85rem] text-muted">{w.model}</p>
                     <p className={`m-0 text-[0.8rem] ${toneClass(info.tone) || 'text-muted'}`}>{info.text}</p>
                     <p className="m-0 text-[0.8rem] text-muted">لبستها {(w.worn || []).length} مرة</p>
-                    <p className="m-0 text-[0.8rem] text-muted">القيمة {money(val(w))}</p>
+                    <p className="m-0 text-[0.8rem] text-muted">القيمة {money(val(w), currencyOf(w))}</p>
                   </div>
                 </Link>
                 <button className={`btn btn-ghost mt-1.5 w-full px-2.5 py-1.5 ${wornToday ? 'btn-on' : ''}`} onClick={() => toggleWear(w.id)}>
