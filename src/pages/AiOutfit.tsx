@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Brand } from '../components/Brand'
-import { AiError, ask, getLimits, prepareImage, REPORT_REASONS, reportAnswer, type ReportReason } from '../lib/ai'
+import { AiReport } from '../components/AiReport'
+import { BackBar } from '../components/BackBar'
+import { AiError, ask, getLimits, prepareImage } from '../lib/ai'
 import { useStore } from '../storeContext'
 
 const IDEAS = ['عندي عشاء رسمي الليلة', 'طالع على كوفي مع الأصدقاء', 'اجتماع شغل مهم بكرا', 'سفر وجو حار']
@@ -21,7 +23,7 @@ function Answer({ text }: { text: string }) {
   )
 }
 
-export function Ai() {
+export function AiOutfit() {
   const { watches } = useStore()
   const [question, setQuestion] = useState('')
   const [img, setImg] = useState<{ mime: string; data: string; preview: string } | null>(null)
@@ -33,10 +35,6 @@ export function Ai() {
   const fileRef = useRef<HTMLInputElement>(null)
   const answerRef = useRef<HTMLElement>(null)
   const [asked, setAsked] = useState('')
-  const [rep, setRep] = useState<'closed' | 'open' | 'sending' | 'sent'>('closed')
-  const [repReason, setRepReason] = useState<ReportReason>('inappropriate')
-  const [repNote, setRepNote] = useState('')
-  const [repErr, setRepErr] = useState('')
 
   useEffect(() => {
     let alive = true
@@ -70,18 +68,6 @@ export function Ai() {
     }
   }
 
-  const sendReport = async () => {
-    setRep('sending')
-    setRepErr('')
-    try {
-      await reportAnswer(asked, answer, repReason, repNote)
-      setRep('sent')
-    } catch (e) {
-      setRepErr(e instanceof AiError ? e.message : 'ما قدرنا نرسل البلاغ. جرّب كمان شوي.')
-      setRep('open')
-    }
-  }
-
   const send = async () => {
     if (!canSend) return
     setBusy(true)
@@ -91,9 +77,6 @@ export function Ai() {
       const r = await ask(question.trim(), img ? { mime: img.mime, data: img.data } : null)
       setAnswer(r.answer)
       setAsked(question.trim())
-      setRep('closed')
-      setRepNote('')
-      setRepErr('')
       setLeft({ remaining: r.remaining, limit: r.limit })
     } catch (e) {
       setError(e instanceof AiError ? e.message : 'صار خطأ غير متوقع. جرّب من جديد.')
@@ -106,6 +89,7 @@ export function Ai() {
   return (
     <>
       <Brand />
+      <BackBar />
       <div className="gold-rule mb-6 flex flex-wrap items-end justify-between gap-4 pb-[30px] pt-3.5">
         <div>
           <h2 className="text-[1.5rem]">شو ألبس؟</h2>
@@ -182,36 +166,7 @@ export function Ai() {
         <section ref={answerRef} className="panel mt-4 scroll-mt-4" aria-live="polite">
           <h3 className="mb-2 font-display text-[1.2rem] text-gold">اقتراحي لك</h3>
           <Answer text={answer} />
-          <div className="mt-4 border-t border-line pt-3 text-[0.85rem] text-muted">
-            <p>هالرد مولَّد بالذكاء الاصطناعي وممكن يكون غير دقيق.</p>
-            {rep === 'closed' && (
-              <button className="mt-2 underline" onClick={() => setRep('open')}>إبلاغ عن هالرد</button>
-            )}
-            {rep === 'sent' && <p className="mt-2 text-tq">شكراً، وصلنا بلاغك وبنراجعه.</p>}
-            {(rep === 'open' || rep === 'sending') && (
-              <div className="mt-3 space-y-2.5">
-                <label>
-                  سبب البلاغ
-                  <select value={repReason} onChange={(e) => setRepReason(e.target.value as ReportReason)}>
-                    {Object.entries(REPORT_REASONS).map(([k, v]) => (
-                      <option key={k} value={k}>{v}</option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  ملاحظة (اختياري)
-                  <textarea rows={2} maxLength={300} value={repNote} onChange={(e) => setRepNote(e.target.value)} />
-                </label>
-                {repErr && <p role="alert" className="text-warn">{repErr}</p>}
-                <div className="flex gap-2.5">
-                  <button className="btn" onClick={() => void sendReport()} disabled={rep === 'sending'}>
-                    {rep === 'sending' ? 'عم نرسل...' : 'إرسال البلاغ'}
-                  </button>
-                  <button className="btn btn-ghost" onClick={() => setRep('closed')} disabled={rep === 'sending'}>إلغاء</button>
-                </div>
-              </div>
-            )}
-          </div>
+          <AiReport question={asked} answer={answer} />
         </section>
       )}
     </>
