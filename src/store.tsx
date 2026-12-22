@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc, onSnapshot, setDoc, updateDoc, writeBatch, type DocumentData } from 'firebase/firestore'
+import { collection, deleteDoc, deleteField, doc, onSnapshot, setDoc, updateDoc, writeBatch, type DocumentData } from 'firebase/firestore'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { followHandle, unfollowHandle } from './lib/community'
 import { db } from './lib/firebase'
@@ -125,7 +125,11 @@ export function StoreProvider({ uid, displayName, children }: { uid: string; dis
       updateWatch: (id, patch) => {
         const { photo, ...rest } = patch
         if ('photo' in patch) setPhoto(id, photo)
-        if (Object.keys(rest).length) saving(updateDoc(d('watches', id), rest as DocumentData))
+        if (Object.keys(rest).length) {
+          // قيمة undefined = احذف الحقل (updateDoc بيتجاهل undefined)
+          const upd = Object.fromEntries(Object.entries(rest).map(([k, v]) => [k, v === undefined ? deleteField() : v]))
+          saving(updateDoc(d('watches', id), upd as DocumentData))
+        }
       },
       removeWatch: (id) => {
         setPhoto(id, undefined)

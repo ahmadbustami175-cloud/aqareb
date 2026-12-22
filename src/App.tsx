@@ -15,6 +15,7 @@ import { Login } from './pages/Login'
 import { ShareCard } from './pages/ShareCard'
 import { WatchDetail } from './pages/WatchDetail'
 import { WatchForm } from './pages/WatchForm'
+import { Value } from './pages/Value'
 import { Wishlist } from './pages/Wishlist'
 import { StoreProvider } from './store'
 import { useStore } from './storeContext'
@@ -71,6 +72,7 @@ function Routing() {
         <Route path="edit/:id" element={<WatchForm />} />
         <Route path="watch/:id" element={<WatchDetail />} />
         <Route path="share" element={<ShareCard />} />
+        <Route path="value" element={<Value />} />
         <Route path="wishlist" element={<Wishlist />} />
         <Route path="ai" element={guest ? <LoginRequired /> : <Ai />} />
         <Route path="explore" element={guest ? <LoginRequired /> : <Explore />} />

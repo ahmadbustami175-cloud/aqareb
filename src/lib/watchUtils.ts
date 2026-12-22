@@ -1,12 +1,13 @@
 import type { Watch } from '../types'
+import { estimateOf, fmtMoney } from './valuation'
 
 export const today = () => new Date().toISOString().slice(0, 10)
 
 /** القيمة الحالية، وإن لم تُحدَّد فسعر الشراء */
-export const val = (w: Watch) => (w.value != null && String(w.value) !== '' ? +w.value : +w.price || 0)
+export const val = (w: Watch) => estimateOf(w) ?? (+w.price || 0)
 
-// نعزل المبلغ كنص يسار-لليمين حتى تبقى علامة $ قبل الرقم داخل الجمل العربية
-export const money = (n: number | string) => '\u2066$' + (+n || 0).toLocaleString('en-US') + '\u2069'
+// نعزل المبلغ كنص يسار-لليمين حتى تبقى العلامة قبل الرقم داخل الجمل العربية
+export const money = (n: number | string, cur = 'USD') => fmtMoney(n, cur)
 
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5)
 
