@@ -52,7 +52,7 @@ export function Collection() {
         {todayWatch ? (
           <div className="mt-2.5 flex items-center gap-3.5">
             <div className="w-[90px]">
-              <Hero watch={todayWatch} />
+              <Hero watch={todayWatch} hint={false} />
             </div>
             <div>
               <b>{todayWatch.brand}</b>
