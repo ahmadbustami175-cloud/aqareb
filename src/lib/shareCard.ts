@@ -90,7 +90,7 @@ export async function makeShareCard(watches: Watch[], showValue: boolean, ownerN
   c.fillText('عقارب', 540, 190)
   c.fillStyle = MUTED
   c.font = '34px Cairo, sans-serif'
-  c.fillText(ownerName ? `مجموعة ${ownerName}` : 'خزانة الساعات الفاخرة', 540, 250, 900)
+  c.fillText(ownerName ? `مجموعة ${ownerName}` : 'ساعاتك الفاخرة بمكان واحد', 540, 250, 900)
 
   // شبكة الساعات: حتى 6 ساعات، 3 بكل صف
   const list = watches.slice(0, 6)
