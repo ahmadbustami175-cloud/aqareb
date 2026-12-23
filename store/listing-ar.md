@@ -21,8 +21,8 @@
 تنبيه: ردود الذكاء الاصطناعي ممكن تكون غير دقيقة، وفيك تبلّغ عن أي رد من التطبيق.
 
 **الفئة:** نمط الحياة (Lifestyle)
-**رابط سياسة الخصوصية:** https://aqareb.netlify.app/privacy.html
-**رابط حذف الحساب:** https://aqareb.netlify.app/delete-account.html
+**رابط سياسة الخصوصية:** https://aqareb-bil.pages.dev/privacy.html
+**رابط حذف الحساب:** https://aqareb-bil.pages.dev/delete-account.html
 **بريد التواصل:** ahmadbustami175@gmail.com
 
 ## أجوبة نموذج أمان البيانات (Data safety) المقترحة
