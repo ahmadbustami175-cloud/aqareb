@@ -8,7 +8,7 @@ import { PublicSync } from './PublicSync'
 const tabs = [
   {
     to: '/',
-    label: 'خزانتي',
+    label: 'ساعاتي',
     end: true,
     icon: <><circle cx="12" cy="12" r="6.5" /><path d="M12 8.5V12l2.5 1.5M9.5 3h5M9.5 21h5" /></>,
   },

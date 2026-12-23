@@ -33,7 +33,7 @@ export function Brand() {
       </div>
       <h1 className="font-kufi text-[clamp(2.4rem,9vw,3.2rem)] font-bold text-gold-text">عقارب</h1>
       <div className="gold-divider" aria-hidden="true"><i /></div>
-      <span className="mt-2 block text-[0.85rem] tracking-[0.04em] text-muted">خزانة الساعات الفاخرة</span>
+      <span className="mt-2 block text-[0.85rem] tracking-[0.04em] text-muted">ساعاتك الفاخرة بمكان واحد</span>
     </header>
   )
 }

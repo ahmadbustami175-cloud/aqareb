@@ -104,7 +104,7 @@ export function AiOutfit() {
       </div>
 
       {watches.length === 0 && (
-        <div className="panel mb-4 text-muted">خزانتك فاضية. ضيف ساعاتك من تبويب «خزانتي» عشان أقدر أرشّح لك منها.</div>
+        <div className="panel mb-4 text-muted">ما عندك ساعات بعد. ضيف ساعاتك من تبويب «ساعاتي» عشان أقدر أرشّح لك منها.</div>
       )}
 
       <form
