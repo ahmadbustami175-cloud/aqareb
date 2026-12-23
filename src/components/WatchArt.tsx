@@ -22,14 +22,14 @@ export function WatchArt({ dial, strap, width, className = '' }: { dial: string;
 }
 
 /** صورة الساعة: صورة المستخدم إن وُجدت، وإلا الرسم الافتراضي */
-export function Hero({ watch, rounded = 'rounded-lg' }: { watch: Watch; rounded?: string }) {
+export function Hero({ watch, rounded = 'rounded-lg', hint = true }: { watch: Watch; rounded?: string; hint?: boolean }) {
   if (watch.photo) {
     return <img src={watch.photo} alt={`${watch.brand} ${watch.model}`} className={`block aspect-[4/5] w-full bg-page object-cover ${rounded}`} />
   }
   return (
     <div className={`hero-bg flex aspect-[4/5] w-full flex-col items-center justify-center gap-2.5 ${rounded}`}>
       <WatchArt dial={watch.dial} strap={watch.strap} width="62%" />
-      <small className="text-[0.74rem] text-muted">أضف صورة ساعتك</small>
+      {hint && <small className="text-[0.74rem] text-muted">أضف صورة ساعتك</small>}
     </div>
   )
 }
