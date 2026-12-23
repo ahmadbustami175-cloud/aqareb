@@ -7,18 +7,33 @@ export function Star({ size = 18 }: { size?: number }) {
   )
 }
 
+/** شعار عقارب: نجمة ثمانية ذهبية مفرغة + عقربين (الساعات القصير باتجاه 10، الدقايق الأطول باتجاه 2) + نقطة ذهبية بالمحور */
+export function Logo({ size = 40 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 512 512" aria-hidden="true">
+      <g fill="none" stroke="var(--color-gold)" strokeWidth="22" strokeLinejoin="miter">
+        <rect x="96" y="96" width="320" height="320" />
+        <rect x="96" y="96" width="320" height="320" transform="rotate(45 256 256)" />
+      </g>
+      <g stroke="var(--color-ink)" strokeWidth="26" strokeLinecap="round">
+        <line x1="256" y1="256" x2="186.7" y2="216" />
+        <line x1="256" y1="256" x2="358.2" y2="197" />
+      </g>
+      <circle cx="256" cy="256" r="26" fill="var(--color-gold)" />
+    </svg>
+  )
+}
+
 /** ترويسة التطبيق */
 export function Brand() {
   return (
-    <header
-      className="mb-[22px] pb-[18px] pt-1.5 text-center"
-      style={{ borderBottom: '1px solid transparent', borderImage: 'linear-gradient(to left, transparent, var(--color-gold), transparent) 1' }}
-    >
-      <div className="mb-2 flex justify-center text-gold">
-        <Star />
+    <header className="mb-[22px] pb-[18px] pt-1.5 text-center">
+      <div className="mb-1 flex justify-center">
+        <Logo size={44} />
       </div>
-      <h1 className="font-kufi text-[clamp(2.4rem,9vw,3.2rem)] font-bold text-gold">عقارب</h1>
-      <span className="text-[0.85rem] tracking-[0.04em] text-muted">خزانة الساعات الفاخرة</span>
+      <h1 className="font-kufi text-[clamp(2.4rem,9vw,3.2rem)] font-bold text-gold-text">عقارب</h1>
+      <div className="gold-divider" aria-hidden="true"><i /></div>
+      <span className="mt-2 block text-[0.85rem] tracking-[0.04em] text-muted">خزانة الساعات الفاخرة</span>
     </header>
   )
 }

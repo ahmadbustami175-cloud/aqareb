@@ -2,11 +2,20 @@ import { money, val } from './watchUtils'
 import { watchCanvas, WATCH_ASPECT } from './watchImage'
 import type { Watch } from '../types'
 
-const GOLD = '#cdae6c'
-const NAVY = '#13284f'
-const SURFACE = '#1b3463'
-const MUTED = '#b6c1d8'
-const INK = '#f5f7fb'
+/** ألوان البطاقة بتنقرأ من نفس متغيرات التصميم (src/index.css) عشان تضل بمكان واحد */
+function palette() {
+  const st = getComputedStyle(document.documentElement)
+  const v = (name: string, fallback: string) => st.getPropertyValue(name).trim() || fallback
+  return {
+    GOLD: v('--color-gold', '#b8943f'),
+    GOLD_TEXT: v('--color-gold-text', '#8a6a1f'),
+    PAGE: v('--color-page', '#ffffff'),
+    SURFACE: v('--color-surface', '#ffffff'),
+    LINE: v('--color-line', '#e6dcc3'),
+    MUTED: v('--color-muted', '#666666'),
+    INK: v('--color-ink', '#111111'),
+  }
+}
 
 /** عدد الساعات بصيغة عربية صحيحة: ساعة، ساعتان، 3 ساعات... 11 ساعة */
 function countLabel(n: number): string {
@@ -44,7 +53,8 @@ export async function makeShareCard(watches: Watch[], showValue: boolean, ownerN
     // لو فشل تحميل الخط نكمل بالخط الاحتياطي
   }
 
-  c.fillStyle = NAVY
+  const { GOLD, GOLD_TEXT, PAGE, SURFACE, LINE, MUTED, INK } = palette()
+  c.fillStyle = PAGE
   c.fillRect(0, 0, 1080, 1350)
 
   // زخرفة هندسية خفيفة بالخلفية
@@ -75,7 +85,7 @@ export async function makeShareCard(watches: Watch[], showValue: boolean, ownerN
 
   c.direction = 'rtl'
   c.textAlign = 'center'
-  c.fillStyle = GOLD
+  c.fillStyle = GOLD_TEXT
   c.font = '700 110px "Reem Kufi", Amiri, serif'
   c.fillText('عقارب', 540, 190)
   c.fillStyle = MUTED
@@ -97,6 +107,9 @@ export async function makeShareCard(watches: Watch[], showValue: boolean, ownerN
     const y = y0 + row * (ch + 30)
     c.fillStyle = SURFACE
     c.fillRect(x, y, cw, ch)
+    c.strokeStyle = LINE
+    c.lineWidth = 2
+    c.strokeRect(x, y, cw, ch)
     if (w.photo) {
       const im = await loadImage(w.photo)
       if (im) {
@@ -122,7 +135,7 @@ export async function makeShareCard(watches: Watch[], showValue: boolean, ownerN
   }
 
   const total = watches.reduce((a, w) => a + val(w), 0)
-  c.fillStyle = GOLD
+  c.fillStyle = GOLD_TEXT
   c.font = '700 40px "Reem Kufi", Amiri, serif'
   c.fillText(`${countLabel(watches.length)}` + (showValue ? `، القيمة ${money(total)}` : ''), 540, 1215)
 
@@ -135,7 +148,7 @@ export async function makeShareCard(watches: Watch[], showValue: boolean, ownerN
   c.rotate(Math.PI / 4)
   c.strokeRect(-12, -12, 24, 24)
   c.restore()
-  c.fillStyle = GOLD
+  c.fillStyle = GOLD_TEXT
   c.font = '700 30px "Reem Kufi", Amiri, serif'
   c.fillText('عقارب', 540, 1296)
 

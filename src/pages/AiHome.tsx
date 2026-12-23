@@ -9,15 +9,15 @@ function Card({ to, title, desc, info, failed }: { to: string; title: string; de
     <Link to={to} className="panel block text-ink no-underline transition-colors hover:border-gold">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="font-display text-[1.4rem] text-gold">{title}</h3>
+          <h3 className="font-display text-[1.4rem] text-gold-text">{title}</h3>
           <p className="mt-1 text-[0.92rem] leading-7 text-muted">{desc}</p>
         </div>
-        <span className="shrink-0 text-[1.4rem] text-gold" aria-hidden="true">‹</span>
+        <span className="shrink-0 text-[1.4rem] text-gold-text" aria-hidden="true">‹</span>
       </div>
       <p className="mt-3 text-[0.88rem]" aria-live="polite">
         {info ? (
           <>
-            <b className="font-kufi text-[1.2rem] text-gold">{info.remaining}</b> من {info.limit} أسئلة باقية {unit}
+            <b className="font-kufi text-[1.2rem] text-gold-text">{info.remaining}</b> من {info.limit} أسئلة باقية {unit}
           </>
         ) : failed ? (
           <span className="text-muted">ما قدرنا نجيب العدّاد</span>

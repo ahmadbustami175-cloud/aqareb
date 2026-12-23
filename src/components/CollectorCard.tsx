@@ -18,7 +18,7 @@ export function CollectorCard({ p, mine }: { p: PublicProfile; mine?: boolean })
         <p className="ltr m-0 text-[0.85rem] text-muted">@{p.handle}</p>
         <p className="m-0 text-[0.8rem] text-muted">
           {countWord(p.watchCount, ['ساعة واحدة', 'ساعتان', 'ساعات', 'ساعة'])}
-          {mine && <span className="ms-2 text-gold">مجموعتك</span>}
+          {mine && <span className="ms-2 text-gold-text">مجموعتك</span>}
         </p>
       </div>
     </Link>

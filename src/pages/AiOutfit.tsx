@@ -16,7 +16,7 @@ function Answer({ text }: { text: string }) {
           {line
             .replace(/^[-*•]\s+/, '• ')
             .split(/\*\*(.+?)\*\*/g)
-            .map((part, j) => (j % 2 ? <b key={j} className="text-gold">{part}</b> : part))}
+            .map((part, j) => (j % 2 ? <b key={j} className="text-gold-text">{part}</b> : part))}
         </p>
       ))}
     </div>
@@ -96,7 +96,7 @@ export function AiOutfit() {
           <p className="mt-1 text-[0.9rem] text-muted">احكي لي عن مناسبتك وبرشّح لك ساعة من مجموعتك.</p>
         </div>
         <div className="text-center" aria-live="polite">
-          <b className="block font-kufi text-[1.6rem] font-bold text-gold">{left ? left.remaining : '–'}</b>
+          <b className="block font-kufi text-[1.6rem] font-bold text-gold-text">{left ? left.remaining : '–'}</b>
           <span className="text-[0.85rem] text-muted">
             {left ? `أسئلة باقية اليوم من ${left.limit}` : limitsFailed ? 'ما قدرنا نجيب العدّاد' : 'لحظة...'}
           </span>
@@ -164,7 +164,7 @@ export function AiOutfit() {
       )}
       {answer && (
         <section ref={answerRef} className="panel mt-4 scroll-mt-4" aria-live="polite">
-          <h3 className="mb-2 font-display text-[1.2rem] text-gold">اقتراحي لك</h3>
+          <h3 className="mb-2 font-display text-[1.2rem] text-gold-text">اقتراحي لك</h3>
           <Answer text={answer} />
           <AiReport question={asked} answer={answer} />
         </section>

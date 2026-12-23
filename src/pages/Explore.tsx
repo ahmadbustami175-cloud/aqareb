@@ -41,7 +41,7 @@ export function Explore() {
       <p className="mb-4 text-[0.88rem] text-muted">مجموعات الناس اللي اختاروا يشاركوها. بتشوف الماركة والموديل واللون فقط، بدون أسعار أو صور.</p>
       <div role="tablist" className="mb-4 flex gap-2">
         {([['new', 'الأحدث'], ['following', 'أتابعهم']] as const).map(([k, n]) => (
-          <button key={k} role="tab" aria-selected={tab === k} className={`btn btn-ghost ${tab === k ? '!border-gold !text-gold' : ''}`} onClick={() => setTab(k)}>
+          <button key={k} role="tab" aria-selected={tab === k} className={`btn btn-ghost ${tab === k ? '!border-gold !text-gold-text' : ''}`} onClick={() => setTab(k)}>
             {n}
           </button>
         ))}

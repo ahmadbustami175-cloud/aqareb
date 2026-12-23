@@ -44,11 +44,11 @@ export function Login() {
         </p>
         {inApp ? (
           <div role="alert" className="rounded border border-gold p-4 text-start">
-            <h3 className="font-display text-[1.2rem] text-gold">افتح عقارب من المتصفح لتسجيل الدخول</h3>
+            <h3 className="font-display text-[1.2rem] text-gold-text">افتح عقارب من المتصفح لتسجيل الدخول</h3>
             <p className="mt-2 text-[0.92rem] leading-7">
               جوجل بتمنع تسجيل الدخول من متصفح {inApp} الداخلي. اضغط النقاط الثلاث ⋮ ثم «افتح في المتصفح» (أو انسخ الرابط والصقه بمتصفحك).
             </p>
-            <p className="ltr mt-3 select-all break-all rounded border border-line bg-navy px-3 py-2 text-[0.85rem] text-muted">{url}</p>
+            <p className="ltr mt-3 select-all break-all rounded border border-line bg-page px-3 py-2 text-[0.85rem] text-muted">{url}</p>
             <button className="btn mt-3 w-full" onClick={copy}>
               {copied === 'yes' ? 'اننسخ الرابط ✓' : 'نسخ الرابط'}
             </button>
@@ -57,7 +57,7 @@ export function Login() {
         ) : (
           <>
             <button
-              className="mx-auto flex w-full max-w-[320px] items-center justify-center gap-3 rounded border border-transparent bg-white px-[18px] py-[11px] font-semibold text-[#1f1f1f] hover:bg-[#f1f3f6]"
+              className="mx-auto flex w-full max-w-[320px] items-center justify-center gap-3 rounded border border-field bg-white px-[18px] py-[11px] font-semibold text-[#1f1f1f] hover:bg-[#f6f3ea]"
               onClick={go}
               disabled={busy}
             >
@@ -71,7 +71,7 @@ export function Login() {
         <p className="mt-2 text-[0.8rem] text-muted">بوضع التجربة بياناتك بتضل على هالجهاز فقط، وميزات المجتمع و«شو ألبس؟» بتحتاج حساب.</p>
       </section>
       <p className="mt-5 text-center text-[0.8rem] text-muted">صور الساعات بتضل على جهازك فقط.{' '}
-        <a className="text-gold underline" href="/privacy.html">سياسة الخصوصية</a>
+        <a className="text-gold-text underline" href="/privacy.html">سياسة الخصوصية</a>
       </p>
     </main>
   )
