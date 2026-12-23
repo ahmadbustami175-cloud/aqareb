@@ -28,3 +28,7 @@ dist-preview
 .env
 .env.*
 !.env.example
+
+# Cloudflare: محلي فقط
+.dev.vars
+.wrangler/

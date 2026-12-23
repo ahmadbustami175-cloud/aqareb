@@ -1,0 +1,7 @@
+# عامل الخدمة لازم يتحدّث دائماً، وملف المانيفست له نوعه الصحيح (Cloudflare Pages وNetlify بيقرأوا هالملف)
+/sw.js
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: no-cache
