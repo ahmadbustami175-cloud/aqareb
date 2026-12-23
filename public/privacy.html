@@ -6,15 +6,18 @@
 <meta name="theme-color" content="#ffffff" />
 <title>سياسة الخصوصية – عقارب</title>
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+<script>try{if(localStorage.getItem("aqareb-theme")==="dark"){document.documentElement.dataset.theme="dark";document.querySelector('meta[name="theme-color"]').setAttribute("content","#0c0c0d")}}catch(e){}</script>
 <style>
-body{margin:0;background:#ffffff;color:#111111;font-family:Cairo,system-ui,sans-serif;line-height:1.9}
+:root{--bg:#ffffff;--ink:#111111;--gt:#8a6a1f;--gold:#b8943f;--line:#e6dcc3;--card:#ffffff;color-scheme:light}
+:root[data-theme=dark]{--bg:#0c0c0d;--ink:#f7f5f0;--gt:#c9a24c;--gold:#c9a24c;--line:#3a321f;--card:#171717;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif;line-height:1.9}
 main{max-width:720px;margin:0 auto;padding:28px 20px 60px}
-h1{font-family:'Reem Kufi',Cairo,sans-serif;color:#8a6a1f;font-size:1.8rem;margin:0 0 6px}
-h2{color:#8a6a1f;font-size:1.15rem;margin:28px 0 4px}
+h1{font-family:'Reem Kufi',Cairo,sans-serif;color:var(--gt);font-size:1.8rem;margin:0 0 6px}
+h2{color:var(--gt);font-size:1.15rem;margin:28px 0 4px}
 p,li{margin:6px 0}
-a{color:#8a6a1f}
-.muted{opacity:.7;font-size:.9rem}
-.box{border:1px solid #e6dcc3;border-inline-start:5px solid #b8943f;border-radius:6px;padding:14px 16px;margin:16px 0;background:#fff}
+a{color:var(--gt)}
+.muted{opacity:.75;font-size:.9rem}
+.box{border:1px solid var(--line);border-inline-start:5px solid var(--gold);border-radius:6px;padding:14px 16px;margin:16px 0;background:var(--card)}
 </style>
 </head>
 <body><main>

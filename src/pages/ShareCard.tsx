@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../authContext'
 import { makeShareCard } from '../lib/shareCard'
+import { useTheme } from '../theme'
 import { useStore } from '../storeContext'
 
 type Card = { url: string; blob: Blob }
@@ -9,6 +10,7 @@ type Card = { url: string; blob: Blob }
 export function ShareCard() {
   const { watches, profile } = useStore()
   const { user } = useAuth()
+  const { theme } = useTheme()
   const ownerName = (profile.name || user?.displayName || '').trim()
   const [showValue, setShowValue] = useState(false)
   const [showName, setShowName] = useState(false)
@@ -29,7 +31,7 @@ export function ShareCard() {
     return () => {
       alive = false
     }
-  }, [watches, showValue, showName, ownerName])
+  }, [watches, showValue, showName, ownerName, theme])
 
   const send = async () => {
     if (!card) return

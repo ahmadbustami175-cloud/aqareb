@@ -4,17 +4,20 @@ import { HashRouter, MemoryRouter } from 'react-router-dom'
 import App from './App.tsx'
 import './index.css'
 import { AuthProvider } from './auth.tsx'
+import { ThemeProvider } from './theme.tsx'
 
 // نسخة المعاينة على الرابط تستعمل تنقلاً داخلياً (MemoryRouter)؛ النسخة العادية تستعمل HashRouter
 const Router = import.meta.env.VITE_PREVIEW ? MemoryRouter : HashRouter
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <AuthProvider>
-      <Router>
-        <App />
-      </Router>
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <Router>
+          <App />
+        </Router>
+      </AuthProvider>
+    </ThemeProvider>
   </StrictMode>,
 )
 
