@@ -6,7 +6,7 @@
 ## الاستضافة (مهم)
 - **الإنتاج الحالي: Cloudflare Pages** على `https://aqareb-bil.pages.dev`، مربوط بفرع `main` (كل push على main بينشر).
 - نسخة **Netlify القديمة** (`https://aqareb.netlify.app`) لسا موجودة وشغالة؛ دالتها `netlify/functions/ask.mts` (Netlify Blobs للعدادات).
-- دالة الذكاء الاصطناعي على Cloudflare (قيد التنفيذ): `functions/api/ask.ts` مع قاعدة D1 للعدادات؛ المنطق المشترك بـ `shared/ask-core.ts`.
+- دالة الذكاء الاصطناعي على Cloudflare (شغالة ومجرّبة): `functions/api/ask.ts` مع قاعدة D1 للعدادات؛ المنطق المشترك بـ `shared/ask-core.ts`.
 - الدومين القديم/الجديد بروابط صفحة المتجر: `store/listing-ar.md`.
 
 ## متغيرات البيئة (لا تُكتب بالكود ولا بـ GitHub أبداً)
