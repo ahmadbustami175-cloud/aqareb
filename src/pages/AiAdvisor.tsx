@@ -27,7 +27,7 @@ function PickCard({ p, n }: { p: AdvisorPick; n: number }) {
   }
   return (
     <article className="panel">
-      <h3 className="font-display text-[1.25rem] text-gold">{n}. {p.brand} <span className="text-ink">{p.model}</span></h3>
+      <h3 className="font-display text-[1.25rem] text-gold-text">{n}. {p.brand} <span className="text-ink">{p.model}</span></h3>
       <p className="mt-1 text-[0.95rem]">سعر تقريبي: <b>{fmtMoney(p.approxPrice, p.currency)}</b></p>
       <p className="mt-2 leading-7"><b className="text-tq">ليش بتناسبك: </b>{p.why}</p>
       {p.drawback && <p className="mt-1 leading-7"><b className="text-soon">العيب: </b>{p.drawback}</p>}
@@ -103,7 +103,7 @@ export function AiAdvisor() {
           <p className="mt-1 text-[0.9rem] text-muted">جاوب على الأسئلة وبرشّح لك 3 ساعات تناسبك.</p>
         </div>
         <div className="text-center" aria-live="polite">
-          <b className="block font-kufi text-[1.6rem] font-bold text-gold">{left ? left.remaining : '–'}</b>
+          <b className="block font-kufi text-[1.6rem] font-bold text-gold-text">{left ? left.remaining : '–'}</b>
           <span className="text-[0.85rem] text-muted">
             {left ? `أسئلة باقية هالشهر من ${left.limit}` : limitsFailed ? 'ما قدرنا نجيب العدّاد' : 'لحظة...'}
           </span>
@@ -163,7 +163,7 @@ export function AiAdvisor() {
 
       {res && (
         <section ref={resRef} className="mt-5 scroll-mt-4 space-y-4" aria-live="polite">
-          <h3 className="font-display text-[1.3rem] text-gold">ترشيحاتي لك</h3>
+          <h3 className="font-display text-[1.3rem] text-gold-text">ترشيحاتي لك</h3>
           {res.note && <div className="rounded border border-gold px-3.5 py-2.5 text-[0.95rem] leading-7">{res.note}</div>}
           {res.picks.map((p, i) => (
             <PickCard key={`${p.brand}-${p.model}`} p={p} n={i + 1} />

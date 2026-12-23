@@ -84,7 +84,7 @@ export function ShareCard() {
         {card ? (
           <img src={card.url} alt="بطاقة المجموعة" className="mx-auto w-full max-w-[420px] rounded-lg" />
         ) : (
-          <div className="mx-auto flex aspect-[4/5] w-full max-w-[420px] items-center justify-center rounded-lg bg-navy text-muted">
+          <div className="mx-auto flex aspect-[4/5] w-full max-w-[420px] items-center justify-center rounded-lg bg-page text-muted">
             {failed ? 'تعذّر إنشاء البطاقة' : 'عم أجهّز البطاقة...'}
           </div>
         )}

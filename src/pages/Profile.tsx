@@ -38,7 +38,7 @@ function GuestProfile() {
         <h2 className="text-[1.2rem]">الحساب</h2>
         <p className="mt-2 text-[0.92rem] text-muted">أنت بوضع التجربة. سجّل دخول لتحفظ مجموعتك بحسابك وتستخدم المجتمع و«شو ألبس؟».</p>
         <button className="btn mt-3" onClick={exitGuest}>سجّل دخول للحفظ</button>
-        <p className="mt-3 text-[0.85rem] text-muted"><a className="text-gold underline" href="/privacy.html">سياسة الخصوصية</a></p>
+        <p className="mt-3 text-[0.85rem] text-muted"><a className="text-gold-text underline" href="/privacy.html">سياسة الخصوصية</a></p>
       </section>
     </>
   )
@@ -128,9 +128,9 @@ function AccountProfile() {
         <h2 className="text-[1.2rem]">الخصوصية</h2>
         <p className="mt-2 text-[0.95rem]">
           {profile.isPublic ? (
-            <>مجموعتك <b className="text-gold">عامة</b>. الناس المسجّلين بيقدروا يشوفوها.</>
+            <>مجموعتك <b className="text-gold-text">عامة</b>. الناس المسجّلين بيقدروا يشوفوها.</>
           ) : (
-            <>مجموعتك <b className="text-gold">خاصة</b>. ما حدا بيشوفها غيرك.</>
+            <>مجموعتك <b className="text-gold-text">خاصة</b>. ما حدا بيشوفها غيرك.</>
           )}
         </p>
 
@@ -179,7 +179,7 @@ function AccountProfile() {
       <section className="panel mt-4">
         <h2 className="text-[1.2rem]">حذف الحساب</h2>
         <p className="mt-2 text-[0.92rem] text-muted">
-          بتقدر تحذف حسابك وكل بياناتك نهائياً بأي وقت. تفاصيل أكتر بـ <a className="text-gold underline" href="/privacy.html">سياسة الخصوصية</a>.
+          بتقدر تحذف حسابك وكل بياناتك نهائياً بأي وقت. تفاصيل أكتر بـ <a className="text-gold-text underline" href="/privacy.html">سياسة الخصوصية</a>.
         </p>
         {!delOpen ? (
           <button className="btn btn-danger mt-3" onClick={() => setDelOpen(true)}>حذف حسابي</button>

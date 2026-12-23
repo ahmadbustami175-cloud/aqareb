@@ -52,7 +52,7 @@ export function Collector() {
               <div className="text-[0.85rem] text-muted">{countWord(data.watchCount, ['ساعة واحدة', 'ساعتان', 'ساعات', 'ساعة'])}</div>
             </div>
             {mine ? (
-              <span className="text-[0.9rem] text-gold">هاي مجموعتك، هيك بيشوفها الناس</span>
+              <span className="text-[0.9rem] text-gold-text">هاي مجموعتك، هيك بيشوفها الناس</span>
             ) : (
               <div className="flex flex-wrap gap-2">
                 <button className={`btn btn-ghost ${followed ? 'btn-on' : ''}`} onClick={() => (followed ? unfollow(data.handle) : follow(data.handle))}>
@@ -66,7 +66,7 @@ export function Collector() {
           {data.watches.length ? (
             <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(145px,1fr))] gap-3.5">
               {data.watches.map((w, i) => (
-                <div key={i} className="overflow-hidden rounded-md border border-line bg-navy">
+                <div key={i} className="overflow-hidden rounded-md border border-line bg-page">
                   <div className="hero-bg flex aspect-[4/5] items-center justify-center">
                     <WatchArt dial={w.dial} strap={w.strap} width="62%" />
                   </div>

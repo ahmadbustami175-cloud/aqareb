@@ -14,18 +14,28 @@
 @import '@fontsource/cairo/latin-400.css';
 @import '@fontsource/cairo/latin-600.css';
 
-/* نظام التصميم: نفس ألوان وخطوط النموذج الأولي */
+/*
+ * نظام التصميم (الوضع الفاتح): كل ألوان التطبيق هنا بمكان واحد.
+ * لاحقاً الدارك مود = كتلة ثانية بنفس الأسماء تغيّر القيم فقط (بدون لمس باقي الكود).
+ * ملفات ثابتة ما بتقرأ هالمتغيرات وبتحتاج تغيير يدوي مع أي تغيير هون:
+ *   public/icons/*.svg (+ إعادة توليد الـPNG)، public/manifest.webmanifest (theme/background)،
+ *   index.html (theme-color)، public/privacy.html و public/delete-account.html.
+ */
 @theme {
-  --color-navy: #13284f;
-  --color-surface: #1b3463;
-  --color-ink: #f5f7fb;
-  --color-muted: #b6c1d8;
-  --color-line: #34497a;
-  --color-gold: #cdae6c;
-  --color-gold-ink: #0b1730;
-  --color-tq: #46c9bf;
-  --color-warn: #ff9a85;
-  --color-soon: #e8c36e;
+  --color-page: #ffffff; /* خلفية الصفحة */
+  --color-surface: #ffffff; /* البطاقات */
+  --color-wash: #faf6ea; /* خلفية خفيفة جداً لأماكن الصور الفارغة */
+  --color-ink: #111111; /* النص والعقارب */
+  --color-muted: #666666; /* النص الثانوي (تباين 5.7) */
+  --color-line: #e6dcc3; /* حدود البطاقات والفواصل */
+  --color-field: #c9ba8d; /* حدود حقول الإدخال (أوضح شوي لتنشاف على الأبيض) */
+  --color-gold: #b8943f; /* الذهبي: حدود وزخرفة وخطوط كبيرة (مش للنص الصغير: تباينه 2.9) */
+  --color-gold-text: #8a6a1f; /* الذهبي للكتابة (تباين 5) */
+  --color-btn: #111111; /* الزر الرئيسي: الخلفية */
+  --color-btn-ink: #e6c97a; /* الزر الرئيسي: الكتابة (تباين 11.7) */
+  --color-tq: #0b7a72; /* نجاح / مفعّل (تباين 5.2) */
+  --color-warn: #b3261e; /* تحذير / خطأ (تباين 6.5) */
+  --color-soon: #8a5a00; /* قريباً (تباين 5.9) */
 
   --font-sans: 'Cairo', system-ui, sans-serif;
   --font-display: 'Amiri', serif;
@@ -34,14 +44,14 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
   }
   html {
     scroll-padding-top: env(safe-area-inset-top, 0px);
   }
   body {
     margin: 0;
-    background: var(--color-navy);
+    background: var(--color-page);
     color: var(--color-ink);
     font: 400 16px/1.6 var(--font-sans);
     padding-top: env(safe-area-inset-top, 0px);
@@ -70,9 +80,9 @@
     width: 100%;
     margin-top: 4px;
     padding: 9px 10px;
-    border: 1px solid var(--color-line);
+    border: 1px solid var(--color-field);
     border-radius: 4px;
-    background: var(--color-navy);
+    background: var(--color-page);
     color: var(--color-ink);
   }
   :focus-visible {
@@ -87,9 +97,9 @@
 
 @layer components {
   .btn {
-    background: var(--color-gold);
-    color: var(--color-gold-ink);
-    border: 1px solid transparent;
+    background: var(--color-btn);
+    color: var(--color-btn-ink);
+    border: 1px solid var(--color-gold);
     border-radius: 4px;
     padding: 9px 18px;
     cursor: pointer;
@@ -98,7 +108,7 @@
   .btn-ghost {
     background: none;
     color: var(--color-ink);
-    border-color: var(--color-line);
+    border-color: var(--color-field);
   }
   .btn-danger {
     background: none;
@@ -113,7 +123,7 @@
   .panel {
     background: var(--color-surface);
     border: 1px solid var(--color-line);
-    border-top-color: var(--color-gold);
+    border-inline-start: 5px solid var(--color-gold);
     border-radius: 6px;
     padding: 22px;
   }
@@ -130,11 +140,11 @@
   }
   /* خلفية الصورة عند غياب الصورة: توهج خفيف */
   .hero-bg {
-    background: radial-gradient(ellipse at 50% 42%, #2c4d8c 0, var(--color-surface) 58%, var(--color-navy) 100%);
+    background: radial-gradient(ellipse at 50% 42%, #ffffff 0, var(--color-wash) 62%, #f1e9d2 100%);
   }
   /* زخرفة هندسية خفيفة للحالة الفارغة */
   .empty-bg {
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23cdae6c' stroke-width='1' opacity='.12'%3E%3Crect x='12' y='12' width='32' height='32'/%3E%3Crect x='12' y='12' width='32' height='32' transform='rotate(45 28 28)'/%3E%3Ccircle cx='28' cy='28' r='3'/%3E%3Cpath d='M0 28h12M44 28h12M28 0v12M28 44v12'/%3E%3C/g%3E%3C/svg%3E")
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23b8943f' stroke-width='1' opacity='.22'%3E%3Crect x='12' y='12' width='32' height='32'/%3E%3Crect x='12' y='12' width='32' height='32' transform='rotate(45 28 28)'/%3E%3Ccircle cx='28' cy='28' r='3'/%3E%3Cpath d='M0 28h12M44 28h12M28 0v12M28 44v12'/%3E%3C/g%3E%3C/svg%3E")
       center / 80px;
     border-radius: 8px;
   }
@@ -156,8 +166,57 @@
     left: 50%;
     width: 9px;
     height: 9px;
-    background: var(--color-navy);
+    background: var(--color-page);
     border: 1px solid var(--color-gold);
     transform: translateX(-50%) rotate(45deg);
+  }
+}
+
+/* زخرفة نجمة ثمانية ذهبية خفيفة جداً بزاويتين: خلف المحتوى، ما بتغطي نص ولا زر ولا بتستقبل لمس */
+@layer base {
+  body::before,
+  body::after {
+    content: '';
+    position: fixed;
+    z-index: -1;
+    width: 230px;
+    height: 230px;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23b8943f' stroke-width='1.6'%3E%3Crect x='20' y='20' width='60' height='60'/%3E%3Crect x='20' y='20' width='60' height='60' transform='rotate(45 50 50)'/%3E%3C/g%3E%3C/svg%3E")
+      center / contain no-repeat;
+    opacity: 0.1;
+  }
+  body::before {
+    top: -70px;
+    inset-inline-start: -70px;
+  }
+  body::after {
+    bottom: 40px;
+    inset-inline-end: -80px;
+  }
+}
+
+@layer components {
+  /* فاصل ذهبي صغير تحت اسم التطبيق */
+  .gold-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 10px auto 0;
+    width: 120px;
+  }
+  .gold-divider::before,
+  .gold-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--color-gold);
+  }
+  .gold-divider > i {
+    width: 7px;
+    height: 7px;
+    background: var(--color-gold);
+    transform: rotate(45deg);
   }
 }

@@ -81,7 +81,7 @@ export function Layout() {
             to={t.to}
             end={t.end}
             className={({ isActive }) =>
-              `flex flex-1 flex-col items-center gap-0.5 px-1 pb-2 pt-[9px] text-[0.78rem] ${isActive ? 'font-semibold text-gold' : 'text-muted'}`
+              `flex flex-1 flex-col items-center gap-0.5 px-1 pb-2 pt-[9px] text-[0.78rem] ${isActive ? 'font-semibold text-gold-text' : 'text-muted'}`
             }
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

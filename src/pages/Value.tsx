@@ -25,9 +25,9 @@ function Chart({ pts, cur }: { pts: ValuePoint[]; cur: string }) {
     <figure className="m-0" aria-label={`رسم بياني لإجمالي القيمة بعملة ${cur}`}>
       <svg viewBox={`0 0 ${W} ${H}`} className="ltr w-full" role="img">
         <line x1={PAD.l} x2={W - PAD.r} y1={H - PAD.b} y2={H - PAD.b} stroke="currentColor" opacity=".25" />
-        {pts.length > 1 && <path d={path} fill="none" stroke="#cdae6c" strokeWidth="2" strokeLinejoin="round" />}
+        {pts.length > 1 && <path d={path} fill="none" stroke="var(--color-gold)" strokeWidth="2.5" strokeLinejoin="round" />}
         {pts.map((p) => (
-          <circle key={p.date} cx={x(p.date)} cy={y(p.value)} r="3.5" fill="#cdae6c" />
+          <circle key={p.date} cx={x(p.date)} cy={y(p.value)} r="3.5" fill="var(--color-gold)" />
         ))}
         <text x={PAD.l} y={H - 6} fontSize="10" fill="currentColor" opacity=".7">{pts[0].date}</text>
         {pts.length > 1 && <text x={W - PAD.r} y={H - 6} fontSize="10" textAnchor="end" fill="currentColor" opacity=".7">{pts[pts.length - 1].date}</text>}

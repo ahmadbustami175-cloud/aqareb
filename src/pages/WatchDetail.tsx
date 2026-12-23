@@ -69,7 +69,7 @@ export function WatchDetail() {
       <div className="panel mt-4">
         <div className="mx-auto mb-[18px] max-w-[360px]">
           <Hero watch={w} />
-          <label className={`btn mt-2 block cursor-pointer text-center text-gold-ink ${w.photo ? 'btn-ghost !text-ink' : ''}`}>
+          <label className={`btn mt-2 block cursor-pointer text-center text-btn-ink ${w.photo ? 'btn-ghost !text-ink' : ''}`}>
             {w.photo ? 'تغيير الصورة' : 'إضافة صورة'}
             <input
               type="file"
