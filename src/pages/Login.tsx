@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Brand } from '../components/Brand'
 import { useAuth } from '../authContext'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { appUrl, copyText, detectInAppBrowser } from '../lib/inAppBrowser'
 
 function GoogleG() {
@@ -36,6 +37,9 @@ export function Login() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-[520px] flex-col justify-center px-[18px] py-10">
+      <div className="absolute left-3 top-3" style={{ marginTop: 'env(safe-area-inset-top, 0px)' }}>
+        <ThemeToggle />
+      </div>
       <Brand />
       <section className="panel text-center">
         <h2 className="text-[1.4rem]">أهلاً فيك</h2>

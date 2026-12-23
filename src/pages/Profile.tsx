@@ -4,6 +4,7 @@ import { useAuth } from '../authContext'
 import { Brand } from '../components/Brand'
 import { deleteAccount } from '../lib/deleteAccount'
 import { handleError, NAME_MAX, normalizeHandle, saveIdentity, setPublic } from '../lib/community'
+import { ThemePicker } from '../components/ThemeToggle'
 import { countWord } from '../lib/watchUtils'
 import { useStore } from '../storeContext'
 
@@ -33,6 +34,10 @@ function GuestProfile() {
         </div>
         <p role="status" className="min-h-6 text-[0.9rem] text-tq">{saved ? 'انحفظ على هذا الجهاز.' : ''}</p>
         <button className="btn" onClick={() => { updateProfile({ name: name.trim() }); setSaved(true) }} disabled={name.trim() === profile.name}>حفظ</button>
+      </section>
+      <section className="panel mt-4">
+        <h2 className="text-[1.2rem]">المظهر</h2>
+        <ThemePicker />
       </section>
       <section className="panel mt-4">
         <h2 className="text-[1.2rem]">الحساب</h2>
@@ -122,6 +127,11 @@ function AccountProfile() {
         <p className="text-[0.82rem] text-muted">الاسم المستعار: حروف إنجليزية وأرقام ونقطة وشرطة سفلية، من 3 إلى 20 خانة، وما بيتكرر عند حدا.</p>
         <p role="status" className={`min-h-6 text-[0.9rem] ${msg?.ok ? 'text-tq' : 'text-warn'}`}>{msg?.text}</p>
         <button className="btn" onClick={save} disabled={saving || !dirty}>{saving ? 'عم نحفظ...' : 'حفظ'}</button>
+      </section>
+
+      <section className="panel mt-4">
+        <h2 className="text-[1.2rem]">المظهر</h2>
+        <ThemePicker />
       </section>
 
       <section className="panel mt-4">

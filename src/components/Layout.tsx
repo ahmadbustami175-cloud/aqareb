@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../authContext'
 import { useStore } from '../storeContext'
+import { ThemeToggle } from './ThemeToggle'
 import { ImportPrompt } from './ImportPrompt'
 import { PublicSync } from './PublicSync'
 
@@ -56,10 +57,18 @@ export function Layout() {
             {user?.photoURL && <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="size-7 shrink-0 rounded-full border border-line" />}
             <span className="truncate">{name}</span>
           </span>
-          <button className="btn btn-ghost shrink-0 px-3 py-1 text-[0.85rem]" onClick={() => void signOut()}>
-            تسجيل الخروج
-          </button>
+          <span className="flex shrink-0 items-center gap-2">
+            <ThemeToggle className="-my-2" />
+            <button className="btn btn-ghost px-3 py-1 text-[0.85rem]" onClick={() => void signOut()}>
+              تسجيل الخروج
+            </button>
+          </span>
         </div>}
+        {guest && (
+          <div className="relative h-0">
+            <ThemeToggle className="absolute left-0 top-[-6px] z-[3]" />
+          </div>
+        )}
         {syncError && (
           <div role="alert" className="mb-4 flex items-start justify-between gap-3 rounded border border-warn px-3.5 py-2.5 text-[0.9rem] text-warn">
             <span>{syncError}</span>
