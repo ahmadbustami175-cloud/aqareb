@@ -41,7 +41,7 @@ function GuestProfile() {
       </section>
       <section className="panel mt-4">
         <h2 className="text-[1.2rem]">الحساب</h2>
-        <p className="mt-2 text-[0.92rem] text-muted">أنت بوضع التجربة. سجّل دخول لتحفظ مجموعتك بحسابك وتستخدم المجتمع و«شو ألبس؟».</p>
+        <p className="mt-2 text-[0.92rem] text-muted">أنت بوضع التجربة: مجموعتك محفوظة على هالجهاز فقط. سجّل دخول لتحفظها بحسابك وتوصلها من أي جهاز وتستخدم المجتمع و«شو ألبس؟». صور الساعات بتضل على هالجهاز.</p>
         <button className="btn mt-3" onClick={exitGuest}>سجّل دخول للحفظ</button>
         <p className="mt-3 text-[0.85rem] text-muted"><a className="text-gold-text underline" href="/privacy.html">سياسة الخصوصية</a></p>
       </section>
@@ -132,6 +132,11 @@ function AccountProfile() {
       <section className="panel mt-4">
         <h2 className="text-[1.2rem]">المظهر</h2>
         <ThemePicker />
+      </section>
+
+      <section className="panel mt-4">
+        <h2 className="text-[1.2rem]">مجموعتك</h2>
+        <p className="mt-2 text-[0.92rem] text-muted">مجموعتك محفوظة بحسابك وبتوصلها من أي جهاز. صور الساعات بتضل على هالجهاز فقط.</p>
       </section>
 
       <section className="panel mt-4">

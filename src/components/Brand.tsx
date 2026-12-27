@@ -24,8 +24,16 @@ export function Logo({ size = 40 }: { size?: number }) {
   )
 }
 
-/** ترويسة التطبيق */
-export function Brand() {
+/** ترويسة التطبيق. compact = سطر وحدة صغير (الشعار + الاسم) للشاشة الرئيسية */
+export function Brand({ compact = false }: { compact?: boolean }) {
+  if (compact) {
+    return (
+      <header className="mb-4 flex min-h-11 items-center justify-center gap-2 pt-0.5">
+        <Logo size={30} />
+        <h1 className="font-kufi text-[1.7rem] font-bold leading-none text-gold-text">عقارب</h1>
+      </header>
+    )
+  }
   return (
     <header className="mb-[22px] pb-[18px] pt-1.5 text-center">
       <div className="mb-1 flex justify-center">

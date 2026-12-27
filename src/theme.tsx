@@ -4,12 +4,12 @@ export type Theme = 'light' | 'dark'
 const KEY = 'aqareb-theme'
 const META: Record<Theme, string> = { light: '#ffffff', dark: '#0c0c0d' }
 
-/** الأبيض هو الأساسي دايماً (حتى لو الموبايل غامق)؛ بس إذا المستخدم اختار الغامق قبل هيك بنرجّعه */
+/** الغامق هو الأساسي لأول زيارة (بغض النظر عن وضع الموبايل)؛ وإذا المستخدم اختار الفاتح بنرجّعه */
 const read = (): Theme => {
   try {
-    return localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light'
+    return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'
   } catch {
-    return 'light'
+    return 'dark'
   }
 }
 

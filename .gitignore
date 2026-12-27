@@ -32,3 +32,4 @@ dist-preview
 # Cloudflare: محلي فقط
 .dev.vars
 .wrangler/
+.bare-preview-*.png
