@@ -32,9 +32,16 @@ function Chart({ pts, cur }: { pts: ValuePoint[]; cur: string }) {
         <text x={PAD.l} y={H - 6} fontSize="10" fill="currentColor" opacity=".7">{pts[0].date}</text>
         {pts.length > 1 && <text x={W - PAD.r} y={H - 6} fontSize="10" textAnchor="end" fill="currentColor" opacity=".7">{pts[pts.length - 1].date}</text>}
       </svg>
-      <figcaption className="flex justify-between text-[0.8rem] text-muted">
-        <span>الأدنى: {money(lo, cur)}</span>
-        <span>الأعلى: {money(hi, cur)}</span>
+      {/* الرسمة من اليسار لليمين (الأقدم → الأحدث): نحط كل رقم عالجهة اللي بتوقع فيها نقطته، وكل جملة بتنقرأ عربي لحالها */}
+      <figcaption className="flex justify-between text-[0.8rem] text-muted" dir="ltr">
+        {(vals.indexOf(lo) <= vals.indexOf(hi)
+          ? [['الأدنى', lo], ['الأعلى', hi]]
+          : [['الأعلى', hi], ['الأدنى', lo]]
+        ).map(([label, v]) => (
+          <span key={label as string} dir="rtl">
+            {label}: <bdi dir="ltr">{money(v as number, cur)}</bdi>
+          </span>
+        ))}
       </figcaption>
     </figure>
   )

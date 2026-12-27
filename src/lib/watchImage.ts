@@ -1,5 +1,7 @@
 import steelUrl from '../assets/base-watch.png'
 import leatherUrl from '../assets/base-watch-leather.png'
+import steelBareUrl from '../assets/base-watch-bare.png'
+import leatherBareUrl from '../assets/base-watch-leather-bare.png'
 import { DIALS, STRAPS } from './catalog'
 
 // نفس خوارزمية إعادة التلوين في النموذج الأولي:
@@ -11,6 +13,14 @@ const GEO = {
   steel: { cx: 248.1, cy: 358.8, rr: 176 },
   leather: { cx: 255.4, cy: 366.6, rr: 175 },
 }
+
+/** مركز العقارب (المحور) بإحداثيات الـ canvas، لكل صورة أساسية (نفس إحداثيات GEO ومقاس 520×780) */
+export const HUB = {
+  steel: { x: 250.94, y: 360.31 },
+  leather: { x: 255.7, y: 367.65 },
+}
+export const WATCH_VIEW = { w: CW, h: CH }
+export const isLeather = (strap: string) => !!(STRAPS[strap] ?? STRAPS.steel).c
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -25,6 +35,13 @@ let basesPromise: Promise<{ steel: HTMLImageElement; leather: HTMLImageElement }
 export function loadBases() {
   basesPromise ??= Promise.all([loadImage(steelUrl), loadImage(leatherUrl)]).then(([steel, leather]) => ({ steel, leather }))
   return basesPromise
+}
+
+// نسخة «بدون عقارب» (للحركة): بتتحمّل بس لما تنطلب
+let bareBasesPromise: Promise<Bases> | null = null
+export function loadBareBases(): Promise<Bases> {
+  bareBasesPromise ??= Promise.all([loadImage(steelBareUrl), loadImage(leatherBareUrl)]).then(([steel, leather]) => ({ steel, leather }))
+  return bareBasesPromise
 }
 
 const hx = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
@@ -98,6 +115,19 @@ export async function watchImageUrl(dial: string, strap: string): Promise<string
   if (url) cache.set(key, url)
   return url
 }
+
+const bareCache = new Map<string, string>()
+
+/** نفس الصورة بس بدون العقارب المرسومة (العقارب بتنرسم فوقها SVG وبتتحرك) */
+export async function bareWatchImageUrl(dial: string, strap: string): Promise<string> {
+  const key = dial + '|' + strap
+  const hit = bareCache.get(key)
+  if (hit) return hit
+  const url = buildCanvas(await loadBareBases(), dial, strap)?.toDataURL('image/png') ?? ''
+  if (url) bareCache.set(key, url)
+  return url
+}
+export const cachedBareWatchImage = (dial: string, strap: string) => bareCache.get(dial + '|' + strap)
 
 export const cachedWatchImage = (dial: string, strap: string) => cache.get(dial + '|' + strap)
 

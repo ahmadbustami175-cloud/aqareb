@@ -168,6 +168,24 @@
     unicode-bidi: plaintext;
     text-align: start;
   }
+  /* عقارب «ساعة اليوم»: بتدور مرة وحدة لحد الوقت الحقيقي لما تنفتح الصفحة */
+  .hand {
+    transform: rotate(var(--to));
+    animation: hand-sweep 2s cubic-bezier(0.16, 0.84, 0.3, 1) both;
+  }
+  @keyframes hand-sweep {
+    from {
+      transform: rotate(var(--from));
+    }
+    to {
+      transform: rotate(var(--to));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hand {
+      animation: none;
+    }
+  }
   /* خلفية الصورة عند غياب الصورة: توهج خفيف */
   .hero-bg {
     background: radial-gradient(ellipse at 50% 42%, var(--hero-a) 0, var(--hero-b) 62%, var(--hero-c) 100%);
